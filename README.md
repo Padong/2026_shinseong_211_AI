@@ -21,6 +21,8 @@ title: 2026 신성여고 정보과학·인공지능 수업
     - <a href="https://docs.google.com/document/d/1XKYdAsc5uyvfrd5u23DI2MD00ub2GxeELmz1kl3fpkQ/export?format=docx" download>소논문 양식 docx</a>
     - [발표 PPT 양식](https://docs.google.com/presentation/d/1k5mFAmFHm6nT6_2jGuYnx36pIKKd2KUd/edit?usp=sharing)
     - <a href="https://drive.google.com/uc?export=download&id=1k5mFAmFHm6nT6_2jGuYnx36pIKKd2KUd" download>발표 PPT 양식 pptx</a>
+- 수행평가 제출
+    - [수행평가 제출하기](https://forms.gle/McvUi63fQpEHpoAXA)
 
 </details>
 
