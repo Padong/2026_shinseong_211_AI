@@ -11,10 +11,12 @@ title: 2026 신성여고 정보과학·인공지능 수업
 - 1단원 · 인공지능의 이해
     - <a href="https://padong.github.io/2026_shinseong_AI_Class/unit1-ai-understanding-lesson.pdf" download>1단원 수업 PDF</a>
     - [1단원 수업 PDF 바로 보기](https://padong.github.io/2026_shinseong_AI_Class/unit1-ai-understanding-lesson.pdf)
-    - <a href="https://padong.github.io/2026_shinseong_AI_Class/unit1-2-1-search-worksheet.hwp" download>은찬T 학습지</a>
 - 2단원 · 인공지능과 학습
     - <a href="https://padong.github.io/2026_shinseong_AI_Class/unit2-ai-and-learning-lesson.pdf" download>2단원 수업 PDF</a>
     - [2단원 수업 PDF 바로 보기](https://padong.github.io/2026_shinseong_AI_Class/unit2-ai-and-learning-lesson.pdf)
+- 기말대비 학습지 다운&빈칸 채우기 게임
+    - <a href="https://padong.github.io/2026_shinseong_AI_Class/ai-basics-worksheet.hwp" download>은찬T 학습지</a>
+    - [빈칸 채우기 게임 (웹앱)](https://padong.github.io/2026_shinseong_AI_Class/exam-blank-game.html)
 
 </details>
 

@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기말대비 빈칸 채우기 게임 · 신성여고 인공지능 기초</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEF2F7; --surface:#fff; --ink:#1C2333; --muted:#5B6472;
+    --accent:#3B3ECA; --accent-soft:#E9E9FA; --signal:#E1462C; --signal-soft:#FCE7E3;
+    --ok:#1E8E5A; --ok-soft:#DDF4E8; --line:#D7DEE8; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:'IBM Plex Sans KR','Pretendard',system-ui,sans-serif;line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:'Space Grotesk','IBM Plex Sans KR',sans-serif;letter-spacing:-.01em;margin:0}
+  button{font-family:inherit}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 18px 64px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .back{font-size:14px;color:var(--muted);text-decoration:none;font-family:'IBM Plex Mono',monospace}
+  .back:hover{color:var(--accent)}
+  .stats{display:flex;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:13px}
+  .pill{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 12px;white-space:nowrap}
+  .pill b{color:var(--accent)}
+  .pill.combo b{color:var(--signal)}
+  .card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--radius);padding:24px;box-shadow:0 1px 0 rgba(28,35,51,.03)}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:.04em;margin-bottom:6px}
+  h1{font-size:30px;line-height:1.25;margin-bottom:6px}
+  .lede{color:var(--muted);margin:0 0 22px}
+  .group{margin:18px 0 6px}
+  .group-title{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:8px}
+  .group-title small{font-weight:400;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;text-align:left;line-height:1.35;color:var(--ink);transition:.12s}
+  .chip small{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)}
+  .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+  .chip[aria-pressed="true"] small{color:var(--accent)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+  .row .lab{font-size:14px;color:var(--muted);min-width:72px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .seg button{border:0;background:#fff;padding:8px 14px;font-size:14px;cursor:pointer;color:var(--ink)}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .tools{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .link-btn{border:0;background:none;color:var(--accent);font-size:13px;cursor:pointer;padding:2px 6px;text-decoration:underline;text-underline-offset:3px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:600;cursor:pointer;background:var(--ink);color:#fff;transition:transform .12s,opacity .12s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .btn.signal{background:var(--signal)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.sm{padding:8px 14px;font-size:14px}
+  .startbar{display:flex;align-items:center;gap:14px;margin-top:20px;flex-wrap:wrap}
+  .count-note{color:var(--muted);font-size:14px}
+  .best{margin-top:14px;font-size:13px;color:var(--muted);font-family:'IBM Plex Mono',monospace}
+
+  /* play */
+  .progress{height:8px;background:#DCE3EE;border-radius:99px;overflow:hidden;margin-bottom:16px}
+  .progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+  .qmeta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-bottom:10px}
+  .sentence{font-size:20px;line-height:2.0;margin:6px 0 18px;word-break:keep-all}
+  .shown{background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:1px 6px;font-weight:600}
+  .blank{display:inline-block;vertical-align:bottom;min-width:76px;text-align:center;border-bottom:3px dashed var(--signal);color:var(--signal);font-weight:700;padding:0 8px;margin:0 2px;transition:.2s}
+  .blank.ok{border-bottom:3px solid var(--ok);color:var(--ok);background:var(--ok-soft);border-radius:6px}
+  .blank.bad{border-bottom:3px solid var(--signal);color:var(--signal);background:var(--signal-soft);border-radius:6px}
+  .blank.pop{animation:pop .35s}
+  @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .answerbox{display:flex;gap:10px;flex-wrap:wrap}
+  .answerbox input{flex:1;min-width:180px;font:inherit;font-size:18px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;outline:none;background:#fff}
+  .answerbox input:focus{border-color:var(--accent)}
+  .answerbox input:disabled{background:#F4F6FA}
+  .hintline{min-height:26px;margin:10px 0 0;color:var(--muted);font-size:14px;font-family:'IBM Plex Mono',monospace}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:560px){.choices{grid-template-columns:1fr}.sentence{font-size:18px}h1{font-size:25px}}
+  .choice{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;font-size:16px;cursor:pointer;color:var(--ink);transition:.12s}
+  .choice:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+  .choice .n{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+  .choice.ok{border-color:var(--ok);background:var(--ok-soft)}
+  .choice.bad{border-color:var(--signal);background:var(--signal-soft)}
+  .choice:disabled{cursor:default}
+  .feedback{margin-top:16px;border-radius:12px;padding:14px 16px;display:none}
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--ok-soft);border:1px solid #A9DFC3}
+  .feedback.bad{background:var(--signal-soft);border:1px solid #F3BDB3}
+  .feedback strong{display:block;margin-bottom:2px}
+  .nextrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .kbd{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted)}
+
+  /* result */
+  .big{font-family:'Space Grotesk',sans-serif;font-size:56px;font-weight:700;line-height:1.1;color:var(--accent)}
+  .grade{font-size:18px;margin:6px 0 18px}
+  .bars{margin:16px 0}
+  .bar{display:grid;grid-template-columns:minmax(120px,210px) 1fr 52px;gap:10px;align-items:center;font-size:13px;margin:6px 0}
+  .bar .track{height:10px;background:#E4E9F1;border-radius:99px;overflow:hidden}
+  .bar .track i{display:block;height:100%;background:var(--accent)}
+  .bar .track i.low{background:var(--signal)}
+  .bar span:last-child{text-align:right;font-family:'IBM Plex Mono',monospace}
+  .wrong{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff}
+  .wrong .t{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted)}
+  .wrong .mine{font-size:13px;color:var(--signal)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .hidden{display:none!important}
+  footer{margin-top:26px;text-align:center;color:var(--muted);font-size:12px;font-family:'IBM Plex Mono',monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="index.html">← 자료실로</a>
+    <div class="stats hidden" id="stats">
+      <span class="pill">점수 <b id="score">0</b></span>
+      <span class="pill combo">연속 <b id="streak">0</b></span>
+    </div>
+  </div>
+
+  <!-- 시작 화면 -->
+  <section class="card" id="screen-start">
+    <div class="eyebrow">FINAL EXAM · 1~2단원</div>
+    <h1>기말대비 빈칸 채우기 게임</h1>
+    <p class="lede">은찬T 학습지의 빈칸 <b id="total-n"></b>개를 단원별로 골라 풀어 보세요. 틀린 문제는 끝나고 오답 노트로 다시 확인할 수 있어요.</p>
+
+    <div id="topic-groups"></div>
+    <div class="tools">
+      <button class="link-btn" data-sel="all">전체 선택</button>
+      <button class="link-btn" data-sel="1">1단원만</button>
+      <button class="link-btn" data-sel="2">2단원만</button>
+      <button class="link-btn" data-sel="none">모두 해제</button>
+    </div>
+
+    <div class="row"><span class="lab">풀이 방식</span>
+      <div class="seg" id="seg-mode">
+        <button data-v="type" aria-pressed="true">직접 입력</button>
+        <button data-v="choice" aria-pressed="false">4지선다</button>
+      </div></div>
+    <div class="row"><span class="lab">문제 수</span>
+      <div class="seg" id="seg-count">
+        <button data-v="10" aria-pressed="true">10</button>
+        <button data-v="20" aria-pressed="false">20</button>
+        <button data-v="30" aria-pressed="false">30</button>
+        <button data-v="0" aria-pressed="false">전부</button>
+      </div></div>
+
+    <div class="startbar">
+      <button class="btn signal" id="btn-start">게임 시작 ▶</button>
+      <span class="count-note" id="pool-note"></span>
+    </div>
+    <div class="best" id="best"></div>
+  </section>
+
+  <!-- 문제 화면 -->
+  <section class="hidden" id="screen-play">
+    <div class="progress"><i id="bar"></i></div>
+    <div class="card">
+      <div class="qmeta"><span id="q-topic"></span><span id="q-no"></span></div>
+      <div class="sentence" id="sentence"></div>
+      <div id="area-type" class="answerbox">
+        <input id="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="정답 입력" placeholder="정답을 입력하세요">
+        <button class="btn" id="btn-check">확인</button>
+        <button class="btn ghost" id="btn-hint">힌트 (-5점)</button>
+      </div>
+      <div id="area-choice" class="choices hidden"></div>
+      <div class="hintline" id="hintline"></div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      <div class="nextrow hidden" id="nextrow">
+        <span class="kbd">Enter ↵ 로 다음 문제</span>
+        <button class="btn" id="btn-next">다음 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 결과 화면 -->
+  <section class="card hidden" id="screen-result">
+    <div class="eyebrow">RESULT</div>
+    <div class="big" id="r-score"></div>
+    <div class="grade" id="r-grade"></div>
+    <div class="bars" id="r-bars"></div>
+    <div id="r-wrong"></div>
+    <div class="actions">
+      <button class="btn signal" id="btn-retry-wrong">틀린 문제만 다시 풀기</button>
+      <button class="btn" id="btn-again">같은 설정으로 다시</button>
+      <button class="btn ghost" id="btn-home">처음으로</button>
+    </div>
+  </section>
+
+  <footer>출처 : 신성여자고등학교 인공지능 기초 학습지(은찬T)</footer>
+</div>
+
+<script>
+const DATA = {
+"topics": [
+{
+"id": "1-2-1",
+"unit": 1,
+"title": "탐색을 활용한 문제 해결",
+"pages": "29~41",
+"n": 18
+},
+{
+"id": "1-2-2",
+"unit": 1,
+"title": "지식의 표현과 추론",
+"pages": "42~46",
+"n": 9
+},
+{
+"id": "2-1-1",
+"unit": 2,
+"title": "기계학습과 문제 해결 과정",
+"pages": "59~61",
+"n": 7
+},
+{
+"id": "2-1-2",
+"unit": 2,
+"title": "데이터 수집",
+"pages": "62~65",
+"n": 7
+},
+{
+"id": "2-1-3",
+"unit": 2,
+"title": "데이터 전처리",
+"pages": "66~72",
+"n": 16
+},
+{
+"id": "2-1-4",
+"unit": 2,
+"title": "기계학습 유형과 알고리즘 선정",
+"pages": "74~75",
+"n": 9
+},
+{
+"id": "2-1-5",
+"unit": 2,
+"title": "모델 학습과 성능 평가",
+"pages": "76~81",
+"n": 8
+},
+{
+"id": "2-2-1",
+"unit": 2,
+"title": "인공신경망과 딥러닝",
+"pages": "90~101",
+"n": 15
+},
+{
+"id": "2-2-2",
+"unit": 2,
+"title": "컴퓨터 비전",
+"pages": "102~109",
+"n": 15
+},
+{
+"id": "2-2-3",
+"unit": 2,
+"title": "음성 인식",
+"pages": "110~111",
+"n": 5
+},
+{
+"id": "2-2-4",
+"unit": 2,
+"title": "자연어 처리",
+"pages": "114~119",
+"n": 8
+}
+],
+"items": [
+{
+"t": "1-2-1",
+"s": "탐색을 이용하는 인공지능은 데이터 간의 관계를 점과 선으로 표현하고, [[시작 지점]]에서 출발하여 [[목표 지점]]을 찾는 방법으로 문제를 해결한다.",
+"k": 0,
+"a": "시작 지점",
+"alt": [
+"시작점",
+"출발점",
+"출발 지점"
+],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "탐색을 이용하는 인공지능은 데이터 간의 관계를 점과 선으로 표현하고, [[시작 지점]]에서 출발하여 [[목표 지점]]을 찾는 방법으로 문제를 해결한다.",
+"k": 1,
+"a": "목표 지점",
+"alt": [
+"목표점",
+"도착점",
+"도착 지점"
+],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "모든 문제를 경우의 수로 표현하여 [[그래프]] 또는 [[트리]] 형태로 나타내며, 데이터는 [[노드]], 데이터 간의 관계는 [[링크]]로 나타낸다.",
+"k": 0,
+"a": "그래프",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "모든 문제를 경우의 수로 표현하여 [[그래프]] 또는 [[트리]] 형태로 나타내며, 데이터는 [[노드]], 데이터 간의 관계는 [[링크]]로 나타낸다.",
+"k": 1,
+"a": "트리",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "모든 문제를 경우의 수로 표현하여 [[그래프]] 또는 [[트리]] 형태로 나타내며, 데이터는 [[노드]], 데이터 간의 관계는 [[링크]]로 나타낸다.",
+"k": 2,
+"a": "노드",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "모든 문제를 경우의 수로 표현하여 [[그래프]] 또는 [[트리]] 형태로 나타내며, 데이터는 [[노드]], 데이터 간의 관계는 [[링크]]로 나타낸다.",
+"k": 3,
+"a": "링크",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "탐색 트리 : 탐색할 노드들을 트리 형태로 표현한 것. 노드가 미리 다 만들어져 있지 않고, 현재 상태에서 [[상태]]가 변할 때마다 새로운 상태가 나타나며 트리가 만들어진다.",
+"k": 0,
+"a": "상태",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "트리와 그래프 비교 - 순환(cycle) : 트리는 [[없음]], 그래프는 있을 수 있음",
+"k": 0,
+"a": "없음",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "트리와 그래프 비교 - 링크 수 : 노드가 n개인 트리의 링크는 정확히 [[n−1]]개 (그래프는 n−1개 이상)",
+"k": 0,
+"a": "n−1",
+"alt": [
+"n-1",
+"n–1",
+"N-1"
+],
+"num": true
+},
+{
+"t": "1-2-1",
+"s": "[[맹목적]] 탐색(무정보 탐색) : 상태 공간에 관한 정보 없이 모든 상태를 정해진 규칙(기계적인 순서)에 따라 탐색하는 방법",
+"k": 0,
+"a": "맹목적",
+"alt": [
+"맹목"
+],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "너비 우선 탐색(BFS) : 분기점과 연결된 [[동일한]] 깊이의 상태를 모두 탐색한 뒤 다음 단계로 나아감(넓고 얇게)",
+"k": 0,
+"a": "동일한",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "깊이 우선 탐색(DFS) : 막다른 길이면 다른 경로로 갈 수 있는 분기점까지 [[되돌아가]] 다시 탐색",
+"k": 0,
+"a": "되돌아가",
+"alt": [
+"되돌아",
+"되돌아가서"
+],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "깊이 우선 탐색(DFS)은 경로가 여러 개인 그래프에서 더 [[간단한]] 경로를 놓치고 복잡한 경로를 제시할 수 있음",
+"k": 0,
+"a": "간단한",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "[[휴리스틱]] 탐색(정보 이용 탐색, 경험적 탐색) : 이전 경험이나 지식으로 만든 정보를 활용해 그래프의 일부만 효과적으로 탐색하여 가까운 근삿값을 빨리 찾는다.",
+"k": 0,
+"a": "휴리스틱",
+"alt": [
+"heuristic"
+],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "언덕 등반 탐색 : 현재 지점에서 [[평가 함숫값]]이 가장 좋은 주변 지점을 하나씩 선택해 확장(그리디 알고리즘)",
+"k": 0,
+"a": "평가 함숫값",
+"alt": [
+"평가 함수값",
+"평가 함수 값"
+],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "언덕 등반 탐색의 한계·특징 : 같은 레벨의 다른 노드는 다시 고려하지 않아 경우에 따라 정답을 못 찾음. [[지역적]]으로 최적인 해가 전체적으로도 최적인 문제에 적합",
+"k": 0,
+"a": "지역적",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "최상우선탐색 : 평가 함수와 open·close 리스트로 가장 유리한 것을 선택하고, 선택되지 못한 노드도 [[다시]] 고려",
+"k": 0,
+"a": "다시",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-1",
+"s": "A* 알고리즘 : 남은 거리뿐 아니라 [[현재 상태]]까지의 비용도 고려한 평가 함수 사용",
+"k": 0,
+"a": "현재 상태",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-2",
+"s": "지식 표현 방법 - 규칙 기반 [[전문가 시스템]] : 특정 영역의 문제를 해결하기 위해 수준 높은 지식을 적용한 인공지능 시스템",
+"k": 0,
+"a": "전문가 시스템",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-2",
+"s": "의미망(semantic network) : 노드와 노드 간의 관계를 [[링크]]로 표현한 구조. 지식을 연결된 형태로 구현",
+"k": 0,
+"a": "링크",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-2",
+"s": "명제 : [[참]]인지 [[거짓]]인지를 판별할 수 있는 문장으로, 뜻이 논리적으로 분명해야 한다.",
+"k": 0,
+"a": "참",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-2",
+"s": "명제 : [[참]]인지 [[거짓]]인지를 판별할 수 있는 문장으로, 뜻이 논리적으로 분명해야 한다.",
+"k": 1,
+"a": "거짓",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-2",
+"s": "[[연역적]] 추론 : 전제에 이미 포함된 결론을 이끌어 내는 방식. 새로운 것을 발견할 수 없다는 한계가 있다.",
+"k": 0,
+"a": "연역적",
+"alt": [
+"연역"
+],
+"num": false
+},
+{
+"t": "1-2-2",
+"s": "[[귀납적]] 추론 : 개별적인 사실이나 현상에서 그 사례까지 포함하는 일반적 결론을 이끌어 내는 방식",
+"k": 0,
+"a": "귀납적",
+"alt": [
+"귀납"
+],
+"num": false
+},
+{
+"t": "1-2-2",
+"s": "추론 규칙 - [[긍정 논법]](modus ponens) : 전제 명제와 조건문을 이용해 결론을 이끌어 냄 (P → Q, P 이므로 Q)",
+"k": 0,
+"a": "긍정 논법",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-2",
+"s": "추론 규칙 - [[삼단 논법]](syllogism) : 두 개의 조건문을 연결해 새로운 조건문을 이끌어 냄 (P → Q, Q → R 이므로 P → R)",
+"k": 0,
+"a": "삼단 논법",
+"alt": [],
+"num": false
+},
+{
+"t": "1-2-2",
+"s": "규칙 만들기(테니스 경기 유무 데이터셋) : 속성별 [[정확도]]를 계산한다. → 가장 높은 것은 날씨 = 흐림(4/4) : 흐린 날은 무조건 경기를 했다.",
+"k": 0,
+"a": "정확도",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-1",
+"s": "기계학습은 기계가 데이터에서 [[스스로]] 규칙과 패턴을 찾는 문제를 해결할 수 있다.",
+"k": 0,
+"a": "스스로",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-1",
+"s": "문제 '4가지 속성을 알면 서로 다른 꽃을 구분할 수 있을까?' → 정확한 종류는 몰라도 서로 다른 종류인지만 구분하는 기계학습 유형은 [[군집]]",
+"k": 0,
+"a": "군집",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-1",
+"s": "문제 '종류별 속성값을 알 때, 새 꽃의 속성으로 종류를 알 수 있을까?' → 정답을 알고 있는 상태에서 학습하고 종류를 구분하는 기계학습 유형은 [[분류]]",
+"k": 0,
+"a": "분류",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-1",
+"s": "같은 데이터라도 정의한 문제에 따라 필요한 속성을 일부만 고르므로, [[문제 정의]]는 기계학습 문제 해결에서 매우 중요하다.",
+"k": 0,
+"a": "문제 정의",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-1",
+"s": "지난 데이터로 내일의 기온(℃)을 예측한다. → 기계학습 유형 : [[회귀]]",
+"k": 0,
+"a": "회귀",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-1",
+"s": "스팸/정상 표시가 된 메일로 학습해 새 메일이 스팸인지 판단한다. → 기계학습 유형 : [[분류]]",
+"k": 0,
+"a": "분류",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-1",
+"s": "구매 기록만 있는 고객들을 비슷한 성향끼리 묶는다. → 기계학습 유형 : [[군집]]",
+"k": 0,
+"a": "군집",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-2",
+"s": "데이터 수집 - 자동화 장치와 코드의 예 : 센서, [[웹 크롤링]](웹 페이지에서 자동으로 정보 수집)",
+"k": 0,
+"a": "웹 크롤링",
+"alt": [
+"크롤링"
+],
+"num": false
+},
+{
+"t": "2-1-2",
+"s": "공공 데이터 공유는 사회의 [[투명성]]을 높일 뿐 아니라 사회 문제를 해결하는 데에도 쓸 수 있다.",
+"k": 0,
+"a": "투명성",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-2",
+"s": "기계학습의 성능은 학습에 사용되는 데이터의 [[질]]과 [[양]]에 의해 결정된다.",
+"k": 0,
+"a": "질",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-2",
+"s": "기계학습의 성능은 학습에 사용되는 데이터의 [[질]]과 [[양]]에 의해 결정된다.",
+"k": 1,
+"a": "양",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-2",
+"s": "데이터 편향성(data bias) : 데이터가 현실 세계를 잘 반영할 만큼 충분히 확보되지 않아 실제 세계를 표현하지 못하거나, 한쪽으로 [[치우친]] 경향을 보이는 것",
+"k": 0,
+"a": "치우친",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-2",
+"s": "편향된 데이터로 학습하면 결과의 [[정확성]]이 떨어지고 [[공정성]]을 갖기 힘들다.",
+"k": 0,
+"a": "정확성",
+"alt": [
+"정확도"
+],
+"num": false
+},
+{
+"t": "2-1-2",
+"s": "편향된 데이터로 학습하면 결과의 [[정확성]]이 떨어지고 [[공정성]]을 갖기 힘들다.",
+"k": 1,
+"a": "공정성",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-3",
+"s": "데이터 속성은 [[속성명]]과 속성값으로 구분한다. (예: 속성명 '키', 속성값 '165')",
+"k": 0,
+"a": "속성명",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-3",
+"s": "데이터 유형 - [[수치]]형(양적) : 연속형(키·몸무게), 이산형(신발 크기·가족 인원수)",
+"k": 0,
+"a": "수치",
+"alt": [
+"수치형"
+],
+"num": false
+},
+{
+"t": "2-1-3",
+"s": "데이터 유형 - [[범주]]형(질적) : 순위형(학년·등급), 명목형(성별·지역)",
+"k": 0,
+"a": "범주",
+"alt": [
+"범주형"
+],
+"num": false
+},
+{
+"t": "2-1-3",
+"s": "역할에 따른 구분 : 다른 값에 영향을 주는 [[독립]] 변수(X)와, 그 영향을 받아 예측하려는 [[종속]] 변수(y)",
+"k": 0,
+"a": "독립",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-3",
+"s": "역할에 따른 구분 : 다른 값에 영향을 주는 [[독립]] 변수(X)와, 그 영향을 받아 예측하려는 [[종속]] 변수(y)",
+"k": 1,
+"a": "종속",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-3",
+"s": "[[데이터 정제]](data cleaning) : 손상되거나 부정확한 부분을 고치고, 불필요하거나 불완전한 데이터를 삭제·교체하는 전처리 작업",
+"k": 0,
+"a": "데이터 정제",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-3",
+"s": "처리 방법 : 결측치가 있는 행 또는 열을 [[제거]]하거나, 특정한 값으로 [[대체]]한다.",
+"k": 0,
+"a": "제거",
+"alt": [
+"삭제"
+],
+"num": false
+},
+{
+"t": "2-1-3",
+"s": "처리 방법 : 결측치가 있는 행 또는 열을 [[제거]]하거나, 특정한 값으로 [[대체]]한다.",
+"k": 1,
+"a": "대체",
+"alt": [
+"교체"
+],
+"num": false
+},
+{
+"t": "2-1-3",
+"s": "박스 플롯의 안 울타리값 = Q1 − [[1.5]] × IQR  (IQR = Q3 − Q1)",
+"k": 0,
+"a": "1.5",
+"alt": [],
+"num": true
+},
+{
+"t": "2-1-3",
+"s": "핵심 속성을 찾아 학습하면 학습과 예측에 필요한 [[계산량]]을 줄일 수 있어 효율적이다.",
+"k": 0,
+"a": "계산량",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-3",
+"s": "상관계수 : 0부터 ±1 사이의 값. +는 [[양]]의 상관관계, −는 [[음]]의 상관관계 (±1에 가까울수록 관계가 강함)",
+"k": 0,
+"a": "양",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-3",
+"s": "상관계수 : 0부터 ±1 사이의 값. +는 [[양]]의 상관관계, −는 [[음]]의 상관관계 (±1에 가까울수록 관계가 강함)",
+"k": 1,
+"a": "음",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-3",
+"s": "속성의 유형(연속형·이산형·순위형·명목형) : 혈액형 → [[명목형]]",
+"k": 0,
+"a": "명목형",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-3",
+"s": "속성의 유형(연속형·이산형·순위형·명목형) : 몸무게(kg) → [[연속형]]",
+"k": 0,
+"a": "연속형",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-3",
+"s": "속성의 유형(연속형·이산형·순위형·명목형) : 형제 수 → [[이산형]]",
+"k": 0,
+"a": "이산형",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-3",
+"s": "속성의 유형(연속형·이산형·순위형·명목형) : 만족도(매우 만족~매우 불만) → [[순위형]]",
+"k": 0,
+"a": "순위형",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-4",
+"s": "지도학습 : 레이블이 [[있는]] 데이터로 학습 (회귀·분류, 정답과 비교해 성능 평가 가능)",
+"k": 0,
+"a": "있는",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-4",
+"s": "비지도학습 : 레이블이 [[없는]] 데이터로 학습 (성능 평가가 어려움)",
+"k": 0,
+"a": "없는",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-4",
+"s": "비지도학습의 대표 문제 [[군집]] : 비슷한 특징의 데이터끼리 묶음",
+"k": 0,
+"a": "군집",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-4",
+"s": "강화 학습 : 결과에 대한 [[보상]]은 최대화, 벌은 최소화하는 방향으로 학습 (예 : 알파고)",
+"k": 0,
+"a": "보상",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-4",
+"s": "k-최근접 이웃(k-NN) : 간단하고 직관적인 [[분류]] 알고리즘. 새 데이터와 가장 가까운 [[k]]개의 기존 데이터를 찾아, 그들이 속한 값으로 분류한다.",
+"k": 0,
+"a": "분류",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-4",
+"s": "k-최근접 이웃(k-NN) : 간단하고 직관적인 [[분류]] 알고리즘. 새 데이터와 가장 가까운 [[k]]개의 기존 데이터를 찾아, 그들이 속한 값으로 분류한다.",
+"k": 1,
+"a": "k",
+"alt": [],
+"num": true
+},
+{
+"t": "2-1-4",
+"s": "이름표가 붙은 사진으로 학습해 새 사진을 구분한다. → 학습 유형 : [[지도학습]]",
+"k": 0,
+"a": "지도학습",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-4",
+"s": "넘어지면 감점, 앞으로 나아가면 점수를 받으며 걷는 법을 익힌다. → 학습 유형 : [[강화 학습]]",
+"k": 0,
+"a": "강화 학습",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-4",
+"s": "태그가 없는 뉴스 기사를 비슷한 주제끼리 묶는다. → 학습 유형 : [[비지도학습]]",
+"k": 0,
+"a": "비지도학습",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-5",
+"s": "X와 y를 훈련 데이터와 테스트 데이터로 [[중복]]되지 않게 나눈다. (사이킷런 명령어 사용)",
+"k": 0,
+"a": "중복",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-5",
+"s": "훈련 데이터의 일반적인 비율은 전체의 [[60~80]]% (나머지 20~40%는 테스트 데이터)",
+"k": 0,
+"a": "60~80",
+"alt": [
+"60-80",
+"60∼80",
+"60~80%",
+"60-80%"
+],
+"num": true
+},
+{
+"t": "2-1-5",
+"s": "[[fit( )]] 함수에 훈련 데이터의 독립 변수 X_train과 정답 y_train을 넣어 학습시킨다.",
+"k": 0,
+"a": "fit( )",
+"alt": [
+"fit()",
+"fit"
+],
+"num": false
+},
+{
+"t": "2-1-5",
+"s": "정확도 : 예측 결과가 실제 정답과 얼마나 일치하는지 평가한다. 학습에 쓰지 않은 [[테스트]] 데이터를 사용한다.",
+"k": 0,
+"a": "테스트",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-5",
+"s": "정확도는 직관적이지만 무엇을 어떻게 틀렸는지는 알기 어렵다. → [[혼동행렬]]을 쓰면 오류가 어디에 있는지 분명히 알 수 있다.",
+"k": 0,
+"a": "혼동행렬",
+"alt": [
+"혼동 행렬"
+],
+"num": false
+},
+{
+"t": "2-1-5",
+"s": "평가 지표 F1 점수 : 정밀도와 재현율의 [[조화평균]]",
+"k": 0,
+"a": "조화평균",
+"alt": [],
+"num": false
+},
+{
+"t": "2-1-5",
+"s": "모델 개선 : 모델의 [[하이퍼 파라미터]]를 조절한다. k-NN에서는 이웃의 수(k)를 바꿔 가며 정확도가 가장 높은 k를 찾는다.",
+"k": 0,
+"a": "하이퍼 파라미터",
+"alt": [
+"하이퍼파라미터",
+"hyperparameter"
+],
+"num": false
+},
+{
+"t": "2-1-5",
+"s": "모델 활용 : [[predict( )]] 함수로 새 데이터를 분류한다. (꽃잎 길이 1.0, 꽃잎 너비 1.5인 붓꽃 → '세토사')",
+"k": 0,
+"a": "predict( )",
+"alt": [
+"predict()",
+"predict"
+],
+"num": false
+},
+{
+"t": "2-2-1",
+"s": "퍼셉트론 작동 순서 : 여러 입력값에 각각 [[가중치]]를 곱해 모두 더하고 → [[편향]]을 더한 뒤 → [[활성화 함수]]에 넣어 나온 결과를 출력한다.",
+"k": 0,
+"a": "가중치",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-1",
+"s": "퍼셉트론 작동 순서 : 여러 입력값에 각각 [[가중치]]를 곱해 모두 더하고 → [[편향]]을 더한 뒤 → [[활성화 함수]]에 넣어 나온 결과를 출력한다.",
+"k": 1,
+"a": "편향",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-1",
+"s": "퍼셉트론 작동 순서 : 여러 입력값에 각각 [[가중치]]를 곱해 모두 더하고 → [[편향]]을 더한 뒤 → [[활성화 함수]]에 넣어 나온 결과를 출력한다.",
+"k": 2,
+"a": "활성화 함수",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-1",
+"s": "인공신경망(ANN) 구성 : 하나의 입력층 + 한 개 이상의 [[은닉층]] + 출력층. 층이 많을수록 더 복잡한 데이터를 다룰 수 있다.",
+"k": 0,
+"a": "은닉층",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-1",
+"s": "복잡한 데이터셋은 퍼셉트론 하나로는 선형 분리가 [[불가능]]하다. 여러 퍼셉트론의 출력을 다시 다른 퍼셉트론의 입력으로 연결하면 비선형으로 분리하는 [[다층]] 신경망이 된다.",
+"k": 0,
+"a": "불가능",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-1",
+"s": "복잡한 데이터셋은 퍼셉트론 하나로는 선형 분리가 [[불가능]]하다. 여러 퍼셉트론의 출력을 다시 다른 퍼셉트론의 입력으로 연결하면 비선형으로 분리하는 [[다층]] 신경망이 된다.",
+"k": 1,
+"a": "다층",
+"alt": [
+"다층 퍼셉트론"
+],
+"num": false
+},
+{
+"t": "2-2-1",
+"s": "딥러닝 학습 ⑴ [[순전파]] : 데이터를 입력하고 은닉층과 출력층을 거쳐 결과를 출력",
+"k": 0,
+"a": "순전파",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-1",
+"s": "순전파에서 한 번에 넣는 샘플의 수 = [[배치 사이즈]]",
+"k": 0,
+"a": "배치 사이즈",
+"alt": [
+"배치 크기",
+"배치"
+],
+"num": false
+},
+{
+"t": "2-2-1",
+"s": "오차(예측값과 실젯값의 차이)를 계산하는 함수 = [[손실함수]]. 분류 모델은 범주형 교차 엔트로피, 예측 모델은 평균제곱오차(MSE) 사용",
+"k": 0,
+"a": "손실함수",
+"alt": [
+"손실 함수"
+],
+"num": false
+},
+{
+"t": "2-2-1",
+"s": "딥러닝 학습 ⑶ [[역전파]] : 오차를 줄이도록 순전파의 반대 방향으로 가며 가중치와 편향을 수정",
+"k": 0,
+"a": "역전파",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-1",
+"s": "역전파에서 최적화 알고리즘 [[경사 하강법]]으로 손실함수를 최소화한다.",
+"k": 0,
+"a": "경사 하강법",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-1",
+"s": "딥러닝은 특징 추출을 인간의 개입 없이 [[스스로]] 한다. (일반 기계학습은 인간이 직접 결정)",
+"k": 0,
+"a": "스스로",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-1",
+"s": "MNIST 손글씨 분류 실습 - 데이터 전처리 : 2차원 이미지를 [[1]]차원으로 변환하고, 레이블은 [[원-핫]] 인코딩한다.",
+"k": 0,
+"a": "1",
+"alt": [],
+"num": true
+},
+{
+"t": "2-2-1",
+"s": "MNIST 손글씨 분류 실습 - 데이터 전처리 : 2차원 이미지를 [[1]]차원으로 변환하고, 레이블은 [[원-핫]] 인코딩한다.",
+"k": 1,
+"a": "원-핫",
+"alt": [
+"원핫",
+"one-hot",
+"onehot"
+],
+"num": false
+},
+{
+"t": "2-2-1",
+"s": "MNIST 손글씨 분류 실습 - 모델 구성 : 은닉층 2개. 입력층은 입력 데이터의 특징 개수로, 출력층은 [[레이블 종류]]의 수로 구성한다.",
+"k": 0,
+"a": "레이블 종류",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-2",
+"s": "컴퓨터 비전 : 이미지와 비디오 같은 [[시각]] 데이터를 처리해 의미 있는 정보를 추출하는 인공지능 기술",
+"k": 0,
+"a": "시각",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-2",
+"s": "이미지는 가로와 세로가 있는 [[2]]차원 데이터이다. (2-2-1 MNIST 실습)",
+"k": 0,
+"a": "2",
+"alt": [],
+"num": true
+},
+{
+"t": "2-2-2",
+"s": "컴퓨터 비전의 주요 분야 : [[이미지 분류]], 객체 위치 식별, 객체 탐지, [[이미지 분할]] 등",
+"k": 0,
+"a": "이미지 분류",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-2",
+"s": "컴퓨터 비전의 주요 분야 : [[이미지 분류]], 객체 위치 식별, 객체 탐지, [[이미지 분할]] 등",
+"k": 1,
+"a": "이미지 분할",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-2",
+"s": "컴퓨터 비전 활용 : 이미지에 있는 물체의 위치를 찾고 분류하는 기술은 [[객체 탐지]]",
+"k": 0,
+"a": "객체 탐지",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-2",
+"s": "생성형 인공지능(GAN) : 데이터를 만드는 [[생성자]]와 진짜인지 가짜인지 구분하는 [[감별자]]가 경쟁하며 진짜 같은 데이터를 만든다.",
+"k": 0,
+"a": "생성자",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-2",
+"s": "생성형 인공지능(GAN) : 데이터를 만드는 [[생성자]]와 진짜인지 가짜인지 구분하는 [[감별자]]가 경쟁하며 진짜 같은 데이터를 만든다.",
+"k": 1,
+"a": "감별자",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-2",
+"s": "일반 인공신경망(2-2-1 MNIST 실습)은 2차원 이미지를 [[1]]차원으로 펼쳐 입력하지만, 합성곱 신경망은 [[필터]]로 이미지의 특징을 추출한다.",
+"k": 0,
+"a": "1",
+"alt": [],
+"num": true
+},
+{
+"t": "2-2-2",
+"s": "일반 인공신경망(2-2-1 MNIST 실습)은 2차원 이미지를 [[1]]차원으로 펼쳐 입력하지만, 합성곱 신경망은 [[필터]]로 이미지의 특징을 추출한다.",
+"k": 1,
+"a": "필터",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-2",
+"s": "필터(커널)라는 작은 가중치 묶음을 공유하며 곱셈과 덧셈으로 이미지의 특징을 추출하는 층은 [[합성곱]]층",
+"k": 0,
+"a": "합성곱",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-2",
+"s": "데이터를 작은 영역으로 나눈 뒤 각 영역의 대표값 하나만 출력해 크기를 줄이는 층은 [[풀링]]층",
+"k": 0,
+"a": "풀링",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-2",
+"s": "풀링층 : 데이터를 작은 영역으로 나눈 뒤 각 영역을 [[대표]]하는 값 하나만 출력. 크기는 줄이고 중요한 정보는 남겨 학습이 쉬워짐",
+"k": 0,
+"a": "대표",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-2",
+"s": "추출한 특징을 일렬로 펼쳐 받아 이미지 전체의 패턴을 학습하고 어떤 이미지인지 분류하는 층은 [[완전 연결]]층",
+"k": 0,
+"a": "완전 연결",
+"alt": [
+"완전연결",
+"fc"
+],
+"num": false
+},
+{
+"t": "2-2-2",
+"s": "종이 문서를 사진으로 찍으면 글자가 텍스트로 바뀐다. → 컴퓨터 비전 기술 : [[광학 문자 인식(OCR)]]",
+"k": 0,
+"a": "광학 문자 인식(OCR)",
+"alt": [
+"OCR",
+"광학문자인식",
+"광학 문자 인식"
+],
+"num": false
+},
+{
+"t": "2-2-2",
+"s": "사진 속 물체가 어디에 있는지 찾고 무엇인지 분류한다. → 컴퓨터 비전 기술 : [[객체 탐지]]",
+"k": 0,
+"a": "객체 탐지",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-3",
+"s": "음성 인식 : 사람의 말소리를 분석하여 [[텍스트]] 데이터로 바꾸는 것",
+"k": 0,
+"a": "텍스트",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-3",
+"s": "변환 과정 : 음성 [[주파수]] 분석 → [[음소]] 추출 → 텍스트로 변환 (세부 그림은 교과서 p.110)",
+"k": 0,
+"a": "주파수",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-3",
+"s": "변환 과정 : 음성 [[주파수]] 분석 → [[음소]] 추출 → 텍스트로 변환 (세부 그림은 교과서 p.110)",
+"k": 1,
+"a": "음소",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-3",
+"s": "변화 : 대량의 음성 데이터를 인공신경망으로 학습한 [[딥러닝]] 모델이 등장하며 정확도가 크게 향상되었다.",
+"k": 0,
+"a": "딥러닝",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-3",
+"s": "활용 : AI 스피커, 스마트폰 등에서 [[음성]]만으로 기기를 제어하거나 말소리를 텍스트로 바꾼다.",
+"k": 0,
+"a": "음성",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-4",
+"s": "자연어 처리(NLP) : 인간의 언어를 기계가 이해하고 처리할 수 있도록 하는 인공지능 분야로, 크게 [[언어 이해]]와 [[언어 생성]]으로 나뉜다.",
+"k": 0,
+"a": "언어 이해",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-4",
+"s": "자연어 처리(NLP) : 인간의 언어를 기계가 이해하고 처리할 수 있도록 하는 인공지능 분야로, 크게 [[언어 이해]]와 [[언어 생성]]으로 나뉜다.",
+"k": 1,
+"a": "언어 생성",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-4",
+"s": "단어 표현 : 인공지능은 텍스트를 [[숫자]]로 변환하여 인식한다.",
+"k": 0,
+"a": "숫자",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-4",
+"s": "원-핫 인코딩 : 고정 길이 벡터에서 해당 단어 자리만 [[1]], 나머지는 0으로 표현. 단어 사이의 의미 관계를 담지 못함",
+"k": 0,
+"a": "1",
+"alt": [],
+"num": true
+},
+{
+"t": "2-2-4",
+"s": "원-핫 인코딩의 한계를 극복한, 학습을 통해 단어를 저차원의 실숫값 벡터로 변환하는 방법은 [[워드 임베딩]]",
+"k": 0,
+"a": "워드 임베딩",
+"alt": [
+"임베딩"
+],
+"num": false
+},
+{
+"t": "2-2-4",
+"s": "언어 이해 방식 : 빈도수 기반 방식(단어의 [[순서]]와 의미는 무시) → 의미론적 접근 방식(형태소 분석 → 구문 분석 → 의미·[[개체명]] 분석 → 담화·의도 분석) → 딥러닝 방식(순환 신경망(RNN) : 이전 정보를 기억하면서 현재 입력을 처리)",
+"k": 0,
+"a": "순서",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-4",
+"s": "언어 이해 방식 : 빈도수 기반 방식(단어의 [[순서]]와 의미는 무시) → 의미론적 접근 방식(형태소 분석 → 구문 분석 → 의미·[[개체명]] 분석 → 담화·의도 분석) → 딥러닝 방식(순환 신경망(RNN) : 이전 정보를 기억하면서 현재 입력을 처리)",
+"k": 1,
+"a": "개체명",
+"alt": [],
+"num": false
+},
+{
+"t": "2-2-4",
+"s": "언어 생성 : 생성형 언어 모델은 다음에 나타날 단어의 [[확률]]을 계산하고 예측해 자연스러운 텍스트를 만든다.",
+"k": 0,
+"a": "확률",
+"alt": [],
+"num": false
+}
+]
+};
+const TOPICS = DATA.topics, ITEMS = DATA.items;
+const UNIT_NAME = {1:'1단원 · 인공지능의 이해', 2:'2단원 · 인공지능과 학습'};
+const topicById = Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+const EXTRA_NUM = ['0','3','n','n+1','2.5','0.5','20~40','k+1','10','100'];
+
+/* ---------- 유틸 ---------- */
+const $ = s => document.querySelector(s);
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const norm = s => String(s).toLowerCase().replace(/[−–—‑]/g,'-').replace(/\s+/g,'').replace(/[.,;:!?'"`]/g,'');
+const isCorrect = (input, it) => { const v=norm(input); if(!v) return false; return [it.a,...(it.alt||[])].some(x=>norm(x)===v); };
+const safeGet = k => { try{ return localStorage.getItem(k);}catch(e){ return null; } };
+const safeSet = (k,v) => { try{ localStorage.setItem(k,v);}catch(e){} };
+const el = (tag, cls, text) => { const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
+
+/* ---------- 상태 ---------- */
+const S = { sel:new Set(TOPICS.map(t=>t.id)), mode:'type', count:10,
+            queue:[], idx:0, score:0, streak:0, results:[], answered:false, hinted:false, current:null };
+
+/* ---------- 시작 화면 ---------- */
+function buildStart(){
+  $('#total-n').textContent = ITEMS.length;
+  const box = $('#topic-groups'); box.textContent='';
+  [1,2].forEach(u=>{
+    const g = el('div','group');
+    const gt = el('div','group-title'); gt.append(el('span',null,UNIT_NAME[u]));
+    g.append(gt);
+    const chips = el('div','chips');
+    TOPICS.filter(t=>t.unit===u).forEach(t=>{
+      const b = el('button','chip'); b.type='button'; b.dataset.id=t.id;
+      b.append(document.createTextNode(`${t.id} ${t.title}`));
+      b.append(el('small',null,`빈칸 ${t.n}개 · 교과서 p.${t.pages}`));
+      b.setAttribute('aria-pressed', S.sel.has(t.id));
+      b.onclick = ()=>{ S.sel.has(t.id)?S.sel.delete(t.id):S.sel.add(t.id); refreshStart(); };
+      chips.append(b);
+    });
+    g.append(chips); box.append(g);
+  });
+  document.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{
+    const v=b.dataset.sel; S.sel = new Set(TOPICS.filter(t=> v==='all'||(v!=='none'&&String(t.unit)===v)).map(t=>t.id)); refreshStart();
+  });
+  [['#seg-mode','mode'],['#seg-count','count']].forEach(([id,key])=>{
+    document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{
+      S[key] = key==='count'? Number(b.dataset.v) : b.dataset.v; refreshStart();
+    });
+  });
+  refreshStart();
+}
+function poolItems(){ return ITEMS.filter(i=>S.sel.has(i.t)); }
+function refreshStart(){
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', S.sel.has(c.dataset.id)));
+  document.querySelectorAll('#seg-mode button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===S.mode));
+  document.querySelectorAll('#seg-count button').forEach(b=>b.setAttribute('aria-pressed', Number(b.dataset.v)===S.count));
+  const n = poolItems().length;
+  const play = S.count===0 ? n : Math.min(S.count, n);
+  $('#pool-note').textContent = n? `선택한 범위 빈칸 ${n}개 중 ${play}문제 출제` : '단원을 하나 이상 선택하세요';
+  $('#btn-start').disabled = n===0;
+  const best = safeGet('blankgame_best_'+S.mode);
+  $('#best').textContent = best? `최고 점수(${S.mode==='type'?'직접 입력':'4지선다'}) : ${best}점` : '';
+}
+
+/* ---------- 게임 진행 ---------- */
+function startGame(items){
+  S.queue = shuffle(items); S.idx=0; S.score=0; S.streak=0; S.results=[];
+  show('play'); $('#stats').classList.remove('hidden'); updateStats(); renderQuestion();
+}
+function show(name){
+  ['start','play','result'].forEach(n=>$('#screen-'+n).classList.toggle('hidden', n!==name));
+  if(name!=='play') $('#stats').classList.toggle('hidden', name==='start');
+  window.scrollTo({top:0});
+}
+function updateStats(){ $('#score').textContent=S.score; $('#streak').textContent=S.streak; }
+
+function sentenceNodes(it, state){ // state: null | 'ok' | 'bad'
+  const frag = document.createDocumentFragment();
+  const re = /\[\[(.+?)\]\]/g; let last=0, k=0, m; const s=it.s;
+  while((m=re.exec(s))){
+    frag.append(document.createTextNode(s.slice(last,m.index)));
+    if(k===it.k){
+      const b = el('span','blank'+(state?' '+state+' pop':''));
+      b.id='blank';
+      if(state) b.textContent = it.a;
+      else { b.innerHTML = '&nbsp;'; b.style.width = Math.max(4, Math.min(12, it.a.length*1.15+1.5))+'em'; }
+      frag.append(b);
+    } else frag.append(el('span','shown',m[1]));
+    last = m.index+m[0].length; k++;
+  }
+  frag.append(document.createTextNode(s.slice(last)));
+  return frag;
+}
+
+function distractors(it){
+  const pool = new Map();
+  const cand = it.num ? [...new Set(ITEMS.filter(x=>x.num).map(x=>x.a).concat(EXTRA_NUM))].map(a=>({a,t:null}))
+                      : ITEMS.filter(x=>!x.num).map(x=>({a:x.a,t:x.t}));
+  const bad = new Set([it.a,...(it.alt||[])].map(norm));
+  const myUnit = topicById[it.t].unit;
+  cand.forEach(c=>{
+    const n=norm(c.a); if(bad.has(n)||pool.has(n)) return;
+    const tier = c.t===it.t?0 : (c.t && topicById[c.t].unit===myUnit?1:2);
+    pool.set(n,{a:c.a, key: tier*10 + Math.abs(c.a.length-it.a.length)*0.6 + Math.random()*5});
+  });
+  return [...pool.values()].sort((x,y)=>x.key-y.key).slice(0,3).map(x=>x.a);
+}
+
+function renderQuestion(){
+  const it = S.queue[S.idx]; S.current=it; S.answered=false; S.hinted=false;
+  const t = topicById[it.t];
+  $('#bar').style.width = (S.idx/S.queue.length*100)+'%';
+  $('#q-topic').textContent = `${t.id} ${t.title}`;
+  $('#q-no').textContent = `${S.idx+1} / ${S.queue.length}`;
+  const sEl = $('#sentence'); sEl.textContent=''; sEl.append(sentenceNodes(it,null));
+  $('#hintline').textContent=''; $('#feedback').className='feedback'; $('#feedback').textContent='';
+  $('#nextrow').classList.add('hidden');
+  if(S.mode==='type'){
+    $('#area-type').classList.remove('hidden'); $('#area-choice').classList.add('hidden');
+    const inp=$('#inp'); inp.value=''; inp.disabled=false; $('#btn-check').disabled=false; $('#btn-hint').disabled=false;
+    setTimeout(()=>inp.focus(),30);
+  } else {
+    $('#area-type').classList.add('hidden');
+    const box=$('#area-choice'); box.classList.remove('hidden'); box.textContent='';
+    const opts = shuffle([it.a, ...distractors(it)]);
+    opts.forEach((o,i)=>{
+      const b=el('button','choice'); b.type='button'; b.dataset.v=o;
+      b.append(el('span','n',String(i+1)), document.createTextNode(o));
+      b.onclick=()=>submit(o, b); box.append(b);
+    });
+  }
+}
+
+function hint(){
+  if(S.answered||S.hinted) return; S.hinted=true;
+  const a=S.current.a; const cnt=a.replace(/\s/g,'').length;
+  $('#hintline').textContent = `힌트 : ${cnt}글자 · 첫 글자 “${a[0]}”`;
+  $('#btn-hint').disabled=true;
+}
+
+function submit(value, btn){
+  if(S.answered) return;
+  const it=S.current;
+  if(S.mode==='type' && !norm(value)) { $('#inp').focus(); return; }
+  S.answered=true;
+  const ok = isCorrect(value, it);
+  let gain=0;
+  if(ok){ S.streak++; gain = (S.hinted?5:10) + (S.streak>=3? Math.min(S.streak-2,5)*2 : 0); S.score+=gain; }
+  else S.streak=0;
+  S.results.push({it, ok, mine:value, hinted:S.hinted});
+  updateStats();
+  const sEl=$('#sentence'); sEl.textContent=''; sEl.append(sentenceNodes(it, ok?'ok':'bad'));
+  if(S.mode==='type'){ $('#inp').disabled=true; $('#btn-check').disabled=true; $('#btn-hint').disabled=true; }
+  else document.querySelectorAll('.choice').forEach(c=>{ c.disabled=true; if(norm(c.dataset.v)===norm(it.a)) c.classList.add('ok'); else if(c===btn) c.classList.add('bad'); });
+  const fb=$('#feedback'); fb.className='feedback show '+(ok?'ok':'bad'); fb.textContent='';
+  const head = ok ? (S.streak>=3?`정답! ${S.streak}연속 🔥`:'정답! ✅') : '아쉬워요 ❌';
+  fb.append(el('strong',null,head));
+  fb.append(el('span',null, ok ? `+${gain}점${S.hinted?' (힌트 사용)':''}` : `정답은 “${it.a}” 입니다.`+(S.mode==='type'&&value?`  (내 답: ${value})`:'')));
+  $('#nextrow').classList.remove('hidden');
+  $('#btn-next').textContent = S.idx+1>=S.queue.length ? '결과 보기 ▶' : '다음 ▶';
+  $('#btn-next').focus();
+}
+
+function next(){
+  if(!S.answered) return;
+  S.idx++;
+  if(S.idx>=S.queue.length) return finish();
+  renderQuestion();
+}
+
+/* ---------- 결과 ---------- */
+function finish(){
+  $('#bar').style.width='100%';
+  const total=S.results.length, right=S.results.filter(r=>r.ok).length, pct=Math.round(right/total*100);
+  $('#r-score').textContent = `${S.score}점`;
+  $('#r-grade').textContent = `${total}문제 중 ${right}문제 정답 (${pct}%) — ` +
+    (pct>=90?'기말고사 준비 완료! 🔥': pct>=70?'거의 다 왔어요. 오답 노트만 확인하면 완벽! 💪': pct>=50?'절반은 잡았어요. 틀린 문제를 다시 풀어 봐요. 📘':'처음부터 천천히! 학습지를 한 번 더 읽고 도전해요. 🌱');
+  const bestKey='blankgame_best_'+S.mode; const prev=Number(safeGet(bestKey)||0);
+  if(S.score>prev){ safeSet(bestKey, String(S.score)); if(prev>0) $('#r-grade').textContent += '  🏆 최고 점수 갱신!'; }
+  // 단원별 정답률
+  const by={}; S.results.forEach(r=>{ const k=r.it.t; (by[k]=by[k]||{n:0,ok:0}); by[k].n++; if(r.ok) by[k].ok++; });
+  const bars=$('#r-bars'); bars.textContent='';
+  Object.keys(by).sort().forEach(k=>{
+    const p=Math.round(by[k].ok/by[k].n*100), t=topicById[k];
+    const row=el('div','bar'); row.append(el('span',null,`${t.id} ${t.title}`));
+    const tr=el('div','track'); const i=el('i', p<60?'low':''); i.style.width=p+'%'; tr.append(i); row.append(tr, el('span',null,`${by[k].ok}/${by[k].n}`));
+    bars.append(row);
+  });
+  // 오답 노트
+  const wrong=S.results.filter(r=>!r.ok), w=$('#r-wrong'); w.textContent='';
+  if(wrong.length){
+    w.append(el('h3',null,`오답 노트 (${wrong.length})`));
+    wrong.forEach(r=>{
+      const d=el('div','wrong'); d.append(el('div','t',`${r.it.t} ${topicById[r.it.t].title}`));
+      const p=el('div'); p.append(sentenceRevealed(r.it)); d.append(p);
+      if(S.mode==='type' && r.mine) d.append(el('div','mine',`내 답: ${r.mine}`));
+      w.append(d);
+    });
+  } else w.append(el('p',null,'오답이 없습니다. 완벽해요! 🎉'));
+  $('#btn-retry-wrong').classList.toggle('hidden', wrong.length===0);
+  show('result');
+}
+function sentenceRevealed(it){
+  const frag=document.createDocumentFragment(); const re=/\[\[(.+?)\]\]/g; let last=0,k=0,m;
+  while((m=re.exec(it.s))){ frag.append(document.createTextNode(it.s.slice(last,m.index)));
+    frag.append(el('span', k===it.k?'blank ok':'shown', m[1])); last=m.index+m[0].length; k++; }
+  frag.append(document.createTextNode(it.s.slice(last))); return frag;
+}
+
+/* ---------- 이벤트 ---------- */
+$('#btn-start').onclick = ()=>{
+  const pool=poolItems(); const n=S.count===0?pool.length:Math.min(S.count,pool.length);
+  startGame(shuffle(pool).slice(0,n));
+};
+$('#btn-check').onclick = ()=>submit($('#inp').value);
+$('#btn-hint').onclick = hint;
+$('#btn-next').onclick = next;
+$('#btn-again').onclick = ()=>$('#btn-start').click();
+$('#btn-home').onclick = ()=>{ show('start'); refreshStart(); };
+$('#btn-retry-wrong').onclick = ()=>startGame(S.results.filter(r=>!r.ok).map(r=>r.it));
+$('#inp').addEventListener('keydown', e=>{
+  if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); S.answered? next() : submit(e.target.value); }
+});
+document.addEventListener('keydown', e=>{
+  if($('#screen-play').classList.contains('hidden')) return;
+  if(e.key==='Enter' && S.answered && !e.isComposing && document.activeElement.id!=='btn-next'){ e.preventDefault(); next(); }
+  if(S.mode==='choice' && !S.answered && /^[1-4]$/.test(e.key)){
+    const b=document.querySelectorAll('.choice')[Number(e.key)-1]; if(b) b.click();
+  }
+});
+
+buildStart();
+</script>
+</body>
+</html>

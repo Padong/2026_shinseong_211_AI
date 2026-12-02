@@ -381,3 +381,5 @@
       color: var(--muted);
     }
     footer a { color: var(--muted); }
+
+    .card h3 { word-break: keep-all; }

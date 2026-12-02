@@ -4,12 +4,16 @@ README.md -> index.html 빌드 스크립트
 
 README.md 규칙:
 - 맨 위 프런트매터(title) 유지
-- <details> 블록 정확히 2개, 순서대로: [1] 수업 자료 링크  [2] README 가이드
+- <details> 블록 여러 개 사용 가능. 요약(summary) 글자로 역할을 구분합니다:
+    · summary에 '가이드'가 들어가면 -> 맨 아래 README 가이드 아코디언
+    · summary에 '기말'이 들어가면   -> '기말고사 대비' 섹션 (맨 위에 표시)
+    · 그 외                         -> '수업 자료' 섹션
 - 수업 자료 링크는 마크다운 리스트로 작성:
     - [카드 제목](링크)              <- 카드 하나 생성 (기본 버튼)
       - <a href="링크" download>파일명</a>   <- 같은 카드 안에 보조 버튼으로 추가 (2칸 들여쓰기)
   즉, 하위(들여쓰기)로 넣은 링크는 같은 카드 안 "추가 자료" 버튼이 됩니다.
 """
+import html as htmllib
 import re
 import sys
 from pathlib import Path
@@ -49,7 +53,7 @@ def strip_front_matter(text: str):
 
 
 def extract_details_blocks(text: str):
-    pattern = re.compile(r"<details>\s*<summary>(.*?)</summary>(.*?)</details>", re.DOTALL)
+    pattern = re.compile(r"<details[^>]*>\s*<summary>(.*?)</summary>(.*?)</details>", re.DOTALL)
     return [(m.group(1).strip(), m.group(2).strip()) for m in pattern.finditer(text)]
 
 
@@ -62,7 +66,7 @@ def action_button(href: str, text: str, is_download: bool, primary: bool) -> str
     return f'<a class="{cls}" href="{href}" target="_blank" rel="noopener">{text} ↗</a>'
 
 
-def build_material_cards(materials_md: str) -> str:
+def build_material_cards(materials_md: str, tag_prefix: str = "", tag_text: str = "자료") -> str:
     html = markdown.markdown(materials_md, extensions=["fenced_code", "sane_lists"])
     soup = BeautifulSoup(html, "html.parser")
     top_ul = soup.find("ul")
@@ -73,34 +77,42 @@ def build_material_cards(materials_md: str) -> str:
     for i, li in enumerate(top_ul.find_all("li", recursive=False)):
         # 이 li 바로 아래(중첩 목록 제외)에 있는 첫 번째 <a> = 카드의 주 링크/제목
         nested_ul = li.find("ul")
+        # 중첩 목록(nested_ul) 안이 아닌, 이 항목 자체의 첫 번째 링크만 주 링크로 사용
         direct_a = None
-        for a in li.find_all("a", recursive=False):
+        for a in li.find_all("a"):
+            if nested_ul is not None and nested_ul in a.parents:
+                continue
             direct_a = a
             break
-        if direct_a is None:
-            # <li>[텍스트](url) 형태는 <a>가 li 바로 아래에 직접 옴
-            direct_a = li.find("a")
 
-        if direct_a is None:
-            continue
+        label = tag_prefix + (LABELS[i] if i < len(LABELS) else f"P{i+1}")
+        buttons = []
 
-        title = direct_a.get_text(strip=True)
-        href = direct_a.get("href", "#")
-        is_dl = direct_a.has_attr("download")
-        label = LABELS[i] if i < len(LABELS) else f"P{i+1}"
-
-        buttons = [action_button(href, "다운로드" if is_dl else "자료 열기", is_dl, primary=True)]
+        if direct_a is not None:
+            title = direct_a.get_text(strip=True)
+            href = direct_a.get("href", "#")
+            is_dl = direct_a.has_attr("download")
+            buttons.append(action_button(href, "다운로드" if is_dl else "자료 열기", is_dl, primary=True))
+        else:
+            # 링크 없는 항목 = 제목만 있는 카드 (하위 링크들이 전부 버튼이 됨)
+            title = "".join(
+                str(c) if isinstance(c, str) else c.get_text()
+                for c in li.contents if getattr(c, "name", None) != "ul"
+            ).strip()
+            if not title or nested_ul is None:
+                continue
 
         if nested_ul:
             for sub_a in nested_ul.find_all("a"):
-                sub_title = sub_a.get_text(strip=True)
+                sub_title = htmllib.escape(sub_a.get_text(strip=True))
                 sub_href = sub_a.get("href", "#")
                 sub_dl = sub_a.has_attr("download")
                 buttons.append(action_button(sub_href, sub_title, sub_dl, primary=False))
 
+        title = htmllib.escape(title)
         buttons_html = "\n        ".join(buttons)
         cards.append(f'''      <div class="card">
-        <div class="tag">{label} · 자료</div>
+        <div class="tag">{label} · {tag_text}</div>
         <h3>{title}</h3>
         {buttons_html}
       </div>''')
@@ -138,14 +150,30 @@ def main():
     meta, body = strip_front_matter(raw)
     blocks = extract_details_blocks(body)
 
-    if len(blocks) < 2:
-        sys.exit("README.md에 <details> 블록이 2개(수업 자료 링크, 가이드) 필요합니다.")
-
-    materials_summary, materials_md = blocks[0]
-    guide_summary, guide_md = blocks[1]
-
-    cards_html = build_material_cards(materials_md)
+    guide_block = next((b for b in blocks if "가이드" in b[0]), None)
+    if guide_block is None:
+        sys.exit("README.md에 summary에 '가이드'가 들어간 <details> 블록이 필요합니다.")
+    guide_summary, guide_md = guide_block
     guide_html = build_guide_html(guide_md)
+
+    sections_html = ""
+    for summary, md in blocks:
+        if "가이드" in summary:
+            break  # 가이드 안의 예시 <details>는 무시 (가이드는 항상 맨 마지막 블록)
+        if "기말" in summary:
+            cards = build_material_cards(md, tag_prefix="", tag_text="기말고사 대비")
+            label, extra = "기말고사 대비", " exam"
+        else:
+            cards = build_material_cards(md)
+            label, extra = "수업 자료", ""
+        sections_html += f"""
+  <section class="section{extra}">
+    <div class="section-label">{label}</div>
+    <div class="cards">
+{cards}
+    </div>
+  </section>
+"""
 
     page_title = meta.get("title", SITE_TITLE)
 
@@ -173,13 +201,7 @@ def main():
     </div>
   </header>
 
-  <section class="section">
-    <div class="section-label">수업 자료</div>
-    <div class="cards">
-{cards_html}
-    </div>
-  </section>
-
+{sections_html}
   <div class="divider">
     <span class="glyph">⊢</span>
     <span class="label">부록 · GITHUB 사용법</span>
