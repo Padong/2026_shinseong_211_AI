@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>빈칸 마왕을 쓰러뜨려라! · 기말대비 빈칸 채우기 게임</title>
+<title>신성 AI 왕국 · 기말대비 빈칸 채우기 게임</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -155,8 +155,55 @@
   .wrong .mine{font-size:13px;color:var(--signal)}
   .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
   footer{margin-top:24px;text-align:center;color:var(--muted);font-size:12px;font-family:'IBM Plex Mono',monospace}
+  /* map (SVG) */
+  .mapwrap{border-radius:16px;overflow:hidden;border:3px solid #8B6B3E;box-shadow:0 6px 18px rgba(60,40,10,.18);background:#8CC6E0;position:relative}
+  .mapwrap svg{display:block;width:100%;height:auto}
+  .node{cursor:pointer;outline:none}
+  .node .disc{fill:#fff;stroke:#8B6B3E;stroke-width:5;transition:filter .15s}
+  .node:hover .disc,.node:focus-visible .disc{filter:brightness(.93) drop-shadow(0 0 6px rgba(225,70,44,.6))}
+  .node.cleared .disc{stroke:#1E8E5A;fill:#F4FFF8}
+  .node.next .disc{stroke:#E1462C}
+  .node.locked{cursor:not-allowed}
+  .node.locked .disc{fill:#CFC7B4;stroke:#A39A82}
+  .node.locked .emo{filter:grayscale(1);opacity:.55}
+  .node.boss .disc{fill:#3A2F6B;stroke:#E8C547}
+  .node.boss.locked .disc{fill:#6B6780;stroke:#A39A82}
+  .node .halo{fill:none;stroke:#E1462C;stroke-width:4;opacity:0}
+  .node.next .halo{animation:halo 1.4s infinite}
+  @keyframes halo{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+  .node .halo{transform-box:fill-box;transform-origin:center}
+  .node .lab rect{fill:#FFF8E1;stroke:#8B6B3E;stroke-width:2.5}
+  .node.locked .lab rect{fill:#E5DFCF;stroke:#A39A82}
+  .node .lab text{font:700 22px 'IBM Plex Sans KR',sans-serif;fill:#3B2A12}
+  .node.locked .lab text{fill:#80775F}
+  .node .sts{font:700 26px sans-serif;fill:#F5B301;stroke:#8B6B3E;stroke-width:.8;paint-order:stroke}
+  .node .sts .off{fill:#E3DCC8}
+  .marker{animation:bob 1s ease-in-out infinite;transform-box:fill-box}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .mapinfo{margin-top:10px;font-size:14px;color:var(--muted);min-height:24px;text-align:center}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+  .toast.show{opacity:1}
+  .runbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 0}
+  /* ranking */
+  .regbox{margin-top:16px;border:2px dashed var(--gold);border-radius:14px;padding:16px;background:#FFFBEA}
+  .regbox h3{margin-bottom:6px}
+  .regstats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+  .regrow{display:flex;gap:8px;flex-wrap:wrap}
+  .regrow input{flex:1;min-width:170px;font:inherit;font-size:17px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;outline:none}
+  .regrow input:focus{border-color:var(--accent)}
+  .rank{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+  .rank th{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:2px solid var(--line)}
+  .rank td{padding:9px 8px;border-bottom:1px solid var(--line)}
+  .rank tr.me td{background:var(--accent-soft);font-weight:700}
+  .rank td.no{font-size:20px;width:44px;text-align:center}
+  .rank td.num{font-family:'IBM Plex Mono',monospace;white-space:nowrap}
+  .ranknote{font-size:12px;color:var(--muted);margin:6px 0}
+  .badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-family:'IBM Plex Mono',monospace}
+  .badge.net{background:var(--ok-soft);color:var(--ok)} .badge.loc{background:var(--signal-soft);color:var(--signal)}
   @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" onerror="void 0"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" onerror="void 0"></script>
 </head>
 <body>
 <div class="wrap">
@@ -164,6 +211,7 @@
     <a class="back" href="index.html">← 자료실로</a>
     <div class="tb-right">
       <span class="pill hidden" id="pill-stars">★ <b id="total-stars">0</b></span>
+      <span class="pill hidden" id="pill-run">⏱ <b id="run-time">0:00</b> · 점수 <b id="run-score">0</b></span>
       <button class="iconbtn" id="btn-sound" title="효과음 켜기/끄기" aria-label="효과음">🔇</button>
     </div>
   </div>
@@ -188,7 +236,6 @@
 
   <!-- 스테이지 지도 -->
   <section class="card hidden" id="screen-map">
-    <div class="eyebrow">AI 왕국 지도</div>
     <div class="maphead">
       <div class="herochip"><span class="face" id="mp-face"></span><div><b id="mp-name"></b><small id="mp-ab"></small></div></div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -196,8 +243,10 @@
         <button class="btn ghost sm" id="btn-change">캐릭터 변경</button>
       </div>
     </div>
-    <div id="map-body"></div>
-    <div class="mapfoot"><button class="link-btn" id="btn-openall"></button><button class="link-btn" id="btn-reset">진행 초기화</button></div>
+    <div id="reg-banner" class="regbox hidden" style="margin:0 0 12px"><b>🎉 모든 스테이지를 클리어했어요!</b> 랭킹에 이름을 남겨 보세요. <button class="btn signal sm" id="btn-go-reg" style="margin-left:6px">랭킹 등록하기</button></div>
+    <div class="mapwrap" id="map-body"></div>
+    <div class="mapinfo" id="map-info">스테이지를 눌러 모험을 시작하세요</div>
+    <div class="mapfoot"><span><button class="link-btn" id="btn-openall"></button> <button class="link-btn" id="btn-rank">🏆 랭킹 보기</button></span><button class="link-btn" id="btn-reset">진행 초기화</button></div>
   </section>
 
   <!-- 전투 -->
@@ -233,9 +282,21 @@
     <div class="big" id="r-title"></div>
     <div class="bigstars" id="r-stars"></div>
     <p id="r-msg" style="margin:6px 0 10px"></p>
+    <div id="r-reg"></div>
     <div id="r-wrong"></div>
     <div class="actions" id="r-actions"></div>
   </section>
+
+  <!-- 랭킹 -->
+  <section class="card hidden" id="screen-rank">
+    <div class="eyebrow">HALL OF FAME</div>
+    <h1>🏆 신성 AI 왕국 랭킹</h1>
+    <div class="ranknote">정렬 기준 : ① 걸린 시간(짧을수록) → ② 점수(높을수록) → ③ 캐릭터(임베 → 노드 → 트리)</div>
+    <div id="rank-src"></div>
+    <div id="rank-body"><p>불러오는 중…</p></div>
+    <div class="actions"><button class="btn ghost" id="btn-rank-refresh">새로고침</button><button class="btn" id="btn-rank-back">지도로</button></div>
+  </section>
+  <div class="toast" id="toast"></div>
 
   <footer>출처 : 신성여자고등학교 인공지능 기초 학습지(은찬T)</footer>
 </div>
@@ -1382,9 +1443,12 @@ const STAGES = [
    intro:['마지막 문 앞. 모든 단원의 단어를 훔친 빈칸 마왕이 기다리고 있다!','👾|크하하! 전부 다 기억하고 있다고? 어디 한번 해 보거라!'],
    clear:'마왕이 사라지자 훔쳐 갔던 단어들이 모두 제자리로 돌아왔다. 너는 이제 기말고사의 용사다! 🎉'},
 ];
+const POS = {'1-2-1':[150,960],'1-2-2':[400,925],'2-1-1':[650,960],'2-1-2':[650,800],'2-1-3':[400,770],'2-1-4':[150,810],
+             '2-1-5':[150,615],'2-2-1':[400,585],'2-2-2':[650,625],'2-2-3':[650,450],'2-2-4':[400,405],'boss':[400,215]};
+STAGES.forEach(s=>s.pos=POS[s.id]);
 const stageById = Object.fromEntries(STAGES.map(s=>[s.id,s]));
 const PROLOGUE = [
-  'AI 왕국의 지식 서고에 ‘빈칸 마왕’이 나타나 핵심 단어들을 훔쳐 갔다.',
+  '신성 AI 왕국의 지식 서고에 ‘빈칸 마왕’이 나타나 핵심 단어들을 훔쳐 갔다.',
   '단어를 잃은 왕국은 조금씩 멈춰 가고 있다…',
   '단어를 되찾아 줄 용사가 필요해! 함께 모험을 떠날 친구를 골라 보자.',
 ];
@@ -1398,7 +1462,7 @@ const el = (tag, cls, text) => { const e=document.createElement(tag); if(cls) e.
 
 /* ===== 저장 ===== */
 const KEY='blankquest_v1';
-const DEFAULT={char:null,mode:'type',seen:false,stars:{},sound:false,openAll:false};
+const DEFAULT={char:null,mode:'type',seen:false,stars:{},sound:false,openAll:false,runMs:0,best:{},registered:false,me:null};
 let SAVE = (()=>{ try{ return Object.assign({},DEFAULT,JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ return Object.assign({},DEFAULT); } })();
 const persist = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(SAVE)); }catch(e){} };
 
@@ -1422,11 +1486,22 @@ function paintSound(){ $('#btn-sound').textContent = SAVE.sound?'🔊':'🔇'; }
 
 /* ===== 화면 전환 ===== */
 function show(name){
-  ['dialogue','chars','map','battle','result'].forEach(n=>$('#screen-'+n).classList.toggle('hidden', n!==name));
-  $('#pill-stars').classList.toggle('hidden', !['map','result'].includes(name));
+  ['dialogue','chars','map','battle','result','rank'].forEach(n=>$('#screen-'+n).classList.toggle('hidden', n!==name));
+  const showPills=['map','result','rank'].includes(name);
+  $('#pill-stars').classList.toggle('hidden', !showPills); $('#pill-run').classList.toggle('hidden', !showPills);
+  if(showPills) paintRun();
   window.scrollTo({top:0});
 }
 const totalStars = ()=>Object.values(SAVE.stars).reduce((a,b)=>a+b,0);
+const totalScore = ()=>STAGES.reduce((a,s)=>a+(SAVE.best[s.id]||0),0);
+const allCleared = ()=>STAGES.every(s=>(SAVE.stars[s.id]||0)>0);
+const fmtTime = sec=>{ sec=Math.max(0,Math.round(sec)); const m=Math.floor(sec/60), r=sec%60; return `${m}:${String(r).padStart(2,'0')}`; };
+function paintRun(){
+  $('#total-stars').textContent=`${totalStars()} / ${maxStars()}`;
+  $('#run-time').textContent=fmtTime(SAVE.runMs/1000); $('#run-score').textContent=totalScore();
+}
+let toastT=null;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1800); }
 const maxStars = ()=>STAGES.length*3;
 
 /* ===== 대화 ===== */
@@ -1473,31 +1548,76 @@ const isUnlocked = (idx)=>{
   return (SAVE.stars[STAGES[idx-1].id]||0)>0;
 };
 function starsHtml(n){ return '★'.repeat(n)+'<span class="off">'+'★'.repeat(3-n)+'</span>'; }
+const SVGNS='http://www.w3.org/2000/svg';
+function esc(t){ return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function pathBetween(p,q){
+  const dx=q[0]-p[0], dy=q[1]-p[1];
+  if(Math.abs(dy)>Math.abs(dx)*1.2) return `M${p[0]},${p[1]} C${p[0]+30},${p[1]+dy*.5} ${q[0]-30},${p[1]+dy*.5} ${q[0]},${q[1]}`;
+  return `M${p[0]},${p[1]} C${p[0]+dx*.5},${p[1]-25} ${p[0]+dx*.5},${q[1]+25} ${q[0]},${q[1]}`;
+}
+function mapDecor(){
+  const trees=(cx,cy,n,seed)=>{ let o=''; for(let i=0;i<n;i++){ const a=(i*137+seed)%360, r=18+((i*53+seed)%48);
+      const x=cx+Math.cos(a)*r*1.5, y=cy+Math.sin(a)*r*.9; o+=`<g transform="translate(${x.toFixed(0)},${y.toFixed(0)})"><rect x="-2" y="6" width="4" height="9" fill="#7A5A32"/><circle cy="2" r="10" fill="#4C9A5B"/><circle cx="-4" cy="6" r="7" fill="#5DB06B"/></g>`; } return o; };
+  const mount=(x,y,sc=1)=>`<g transform="translate(${x},${y}) scale(${sc})"><path d="M-48,0 L-8,-62 L12,-34 L28,-58 L58,0 Z" fill="#A99B8A" stroke="#7B6D5C" stroke-width="3" stroke-linejoin="round"/><path d="M-8,-62 L-22,-36 L-8,-44 L2,-30 L12,-34 Z" fill="#F4F1EA"/><path d="M28,-58 L18,-38 L30,-42 L40,-26 L44,-34 Z" fill="#F4F1EA"/></g>`;
+  const waves=[[70,170],[730,150],[60,430],[740,380],[50,700],[748,720],[90,1070],[700,1075],[300,1085],[560,1090]].map(([x,y])=>`<path d="M${x-26},${y} q13,-12 26,0 t26,0" fill="none" stroke="#fff" stroke-width="3" opacity=".65" stroke-linecap="round"/>`).join('');
+  return `
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9DCEF"/><stop offset="1" stop-color="#6FB5D6"/></linearGradient>
+    <radialGradient id="land" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#F8EDC9"/><stop offset="1" stop-color="#E7D3A0"/></radialGradient>
+    <clipPath id="landclip"><path id="landpath" d="M62,130 C150,70 300,100 420,80 C560,62 720,110 750,225 C788,350 735,430 758,560 C790,700 742,820 770,940 C782,1010 700,1052 560,1040 C420,1060 260,1050 140,1040 C62,1030 34,950 52,860 C70,760 30,660 58,560 C90,440 40,340 58,240 C70,185 52,155 62,130 Z"/></clipPath>
+  </defs>
+  <rect width="800" height="1110" fill="url(#sea)"/>${waves}
+  <use href="#landpath" transform="translate(6,10)" fill="#B9A06A" opacity=".55"/>
+  <use href="#landpath" fill="url(#land)" stroke="#8B6B3E" stroke-width="5" stroke-linejoin="round"/>
+  <g clip-path="url(#landclip)">
+    <ellipse cx="150" cy="940" rx="150" ry="90" fill="#9AD0A0" opacity=".45"/>
+    <ellipse cx="640" cy="240" rx="160" ry="110" fill="#CDBFE8" opacity=".4"/>
+    <ellipse cx="400" cy="215" rx="230" ry="120" fill="#BBA9E4" opacity=".35"/>
+    <ellipse cx="650" cy="635" rx="112" ry="62" fill="#7DC0E3" opacity=".85" stroke="#4F9CC4" stroke-width="4"/>
+    <path d="M650,695 C640,790 600,860 660,1010" fill="none" stroke="#7DC0E3" stroke-width="14" stroke-linecap="round" opacity=".8"/>
+    <ellipse cx="650" cy="455" rx="62" ry="34" fill="#6A5F7A" opacity=".5"/>
+    ${trees(110,925,10,5)}${trees(250,990,6,9)}${trees(520,990,5,3)}${trees(90,560,7,2)}${trees(250,700,6,7)}${trees(540,530,6,4)}${trees(250,300,8,1)}
+    ${mount(700,330,1.1)}${mount(90,330,1.2)}${mount(250,150,.9)}${mount(560,130,.8)}${mount(100,460,.8)}${mount(720,560,.7)}
+  </g>
+  <g transform="translate(95,190)" opacity=".9"><circle r="44" fill="#FFF8E1" stroke="#8B6B3E" stroke-width="3"/><path d="M0,-40 L8,-8 L40,0 L8,8 L0,40 L-8,8 L-40,0 L-8,-8 Z" fill="#E1462C" stroke="#8B6B3E" stroke-width="2"/><text y="-48" text-anchor="middle" font-size="20" font-weight="700" fill="#3B2A12">N</text></g>
+  <g transform="translate(400,52)"><path d="M-205,-8 L-175,-8 L-175,34 L-205,34 L-190,13 Z" fill="#C4472B"/><path d="M205,-8 L175,-8 L175,34 L205,34 L190,13 Z" fill="#C4472B"/><rect x="-185" y="-18" width="370" height="58" rx="8" fill="#E1462C" stroke="#8B2F1B" stroke-width="3"/><text y="22" text-anchor="middle" font-size="34" font-weight="700" fill="#FFF8E1" font-family="'IBM Plex Sans KR',sans-serif">신성 AI 왕국 지도</text></g>
+  `;
+}
 function showMap(){
   const c=CHARS.find(x=>x.id===SAVE.char);
   $('#mp-face').textContent=c.face; $('#mp-name').textContent=`${c.name} · ${c.title}`; $('#mp-ab').textContent=c.ab;
   document.querySelectorAll('#seg-mode button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===SAVE.mode));
-  $('#total-stars').textContent=`${totalStars()} / ${maxStars()}`;
   $('#btn-openall').textContent = SAVE.openAll ? '순서대로 열기로 되돌리기' : '모든 스테이지 열기';
-  const body=$('#map-body'); body.textContent='';
   const nextIdx = STAGES.findIndex((s,i)=>isUnlocked(i) && !(SAVE.stars[s.id]>0));
-  const groups=[[1,'1단원 · 인공지능의 이해'],[2,'2단원 · 인공지능과 학습'],[3,'최종 보스']];
-  groups.forEach(([u,title])=>{
-    body.append(el('div','unit-title',title));
-    const grid=el('div','stages');
-    STAGES.forEach((s,idx)=>{
-      if(s.unit!==u) return;
-      const st=SAVE.stars[s.id]||0, open=isUnlocked(idx);
-      const b=el('button','stage'+(s.boss?' boss':'')+(st?' cleared':'')+(idx===nextIdx?' next':'')); b.type='button'; b.disabled=!open;
-      b.append(el('div','ic', open?s.icon:'🔒'));
-      const info=el('div'); info.append(el('div','pl',s.place));
-      const topic=s.boss?`전 단원 · ${s.n}문제`:`${topicById[s.id].title}`;
-      info.append(el('div','sub', open? topic : '앞 스테이지를 먼저 클리어!'));
-      const stars=el('div','stars'); stars.innerHTML = starsHtml(st); info.append(stars);
-      b.append(info); b.onclick=()=>enterStage(s.id); grid.append(b);
-    });
-    body.append(grid);
+  let paths='', nodes='';
+  for(let i=0;i<STAGES.length-1;i++){
+    const d=pathBetween(STAGES[i].pos,STAGES[i+1].pos), walked=(SAVE.stars[STAGES[i].id]||0)>0;
+    paths+=`<path d="${d}" fill="none" stroke="#8B6B3E" stroke-width="${walked?11:7}" stroke-linecap="round" ${walked?'':'stroke-dasharray="2 14"'} opacity="${walked?.95:.75}"/>`;
+    if(walked) paths+=`<path d="${d}" fill="none" stroke="#F2C94C" stroke-width="5" stroke-linecap="round"/>`;
+  }
+  STAGES.forEach((s,idx)=>{
+    const [x,y]=s.pos, open=isUnlocked(idx), st=SAVE.stars[s.id]||0, r=s.boss?62:44;
+    const cls=['node',s.boss?'boss':'',open?'':'locked',st?'cleared':'',idx===nextIdx?'next':''].filter(Boolean).join(' ');
+    const w=Math.max(96,s.place.length*23+26);
+    nodes+=`<g class="${cls}" data-id="${s.id}" tabindex="0" role="button" aria-label="${esc(s.place)}${open?'':' (잠김)'}">
+      <circle class="halo" cx="${x}" cy="${y}" r="${r+8}"/>
+      <circle class="disc" cx="${x}" cy="${y}" r="${r}"/>
+      <text class="emo" x="${x}" y="${y+2}" text-anchor="middle" dominant-baseline="central" font-size="${s.boss?66:46}">${open?s.icon:'🔒'}</text>
+      <g class="lab"><rect x="${x-w/2}" y="${y+r+10}" width="${w}" height="34" rx="17"/><text x="${x}" y="${y+r+34}" text-anchor="middle">${esc(s.place)}</text></g>
+      <text class="sts" x="${x}" y="${y+r+72}" text-anchor="middle">${starsHtml(st).replace(/<span class="off">/,'<tspan class="off">').replace(/<\/span>/,'</tspan>')}</text>
+    </g>`;
   });
+  const cur=STAGES[Math.max(nextIdx,0)];
+  const marker = nextIdx>=0 ? `<g class="marker"><text x="${cur.pos[0]+(cur.boss?100:78)}" y="${cur.pos[1]+14}" text-anchor="middle" font-size="46">${c.face}</text></g>` : '';
+  $('#map-body').innerHTML=`<svg viewBox="0 0 800 1110" role="img" aria-label="신성 AI 왕국 지도">${mapDecor()}${paths}${nodes}${marker}</svg>`;
+  $('#map-body').querySelectorAll('.node').forEach(n=>{
+    const s=stageById[n.dataset.id], idx=STAGES.indexOf(s);
+    const go=()=>{ if(!isUnlocked(idx)){ toast('🔒 앞 스테이지를 먼저 클리어하세요!'); return; } enterStage(s.id); };
+    n.onclick=go; n.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } };
+    const info=()=>{ const st=SAVE.stars[s.id]||0; $('#map-info').textContent = isUnlocked(idx)? `${s.icon} ${s.place} · ${s.boss?`전 단원 ${s.n}문제`:topicById[s.id].title}${st?' · '+'★'.repeat(st):''}` : '🔒 앞 스테이지를 먼저 클리어하세요'; };
+    n.onmouseenter=info; n.onfocus=info;
+  });
+  $('#reg-banner').classList.toggle('hidden', !(allCleared() && !SAVE.registered));
   show('map');
 }
 
@@ -1514,7 +1634,7 @@ function startBattle(s){
   const n = s.boss ? s.n : Math.min(8, pool.length);
   const items = shuffle(pool).slice(0,n);
   G={stage:s, char:c, queue:items.slice(), total:n, left:n, hearts:c.hearts, maxHearts:c.hearts,
-     shield:c.shield, hints:c.hints, mistakes:0, streak:0, wrong:[], wrongSeen:new Set(), answered:false, hinted:false, current:null, over:false};
+     shield:c.shield, hints:c.hints, mistakes:0, streak:0, score:0, pen:0, last:Date.now(), wrong:[], wrongSeen:new Set(), answered:false, hinted:false, current:null, over:false};
   $('#arena').style.setProperty('--bg1',s.bg[0]); $('#arena').style.setProperty('--bg2',s.bg[1]);
   $('#hero').textContent=c.face; $('#monster').textContent=s.mon; $('#monster').className='fig mon';
   $('#place').textContent=`${s.icon} ${s.place}`; $('#mon-name').textContent=s.monName;
@@ -1524,7 +1644,7 @@ function paintHud(){
   $('#hearts').textContent = '❤️'.repeat(Math.max(G.hearts,0)) + '🖤'.repeat(Math.max(G.maxHearts-G.hearts,0));
   const tags=$('#tags'); tags.textContent='';
   if(G.shield>0) tags.append(el('span','tag','🛡️ 방패'));
-  tags.append(el('span','tag',`💡 ${G.hints}`));
+  tags.append(el('span','tag',`💡 ${G.hints}`), el('span','tag',`점수 ${Math.max(0,G.score-G.pen)}`));
   if(G.streak>=2) tags.append(el('span','tag',`🔥 ${G.streak}콤보`));
   $('#btn-hint').disabled = G.answered || G.hinted || G.hints<=0;
   const h2=$('#btn-hint2'); if(h2) h2.disabled = G.answered || G.hinted || G.hints<=0;
@@ -1563,7 +1683,7 @@ function distractors(it){
   return [...pool.values()].sort((x,y)=>x.key-y.key).slice(0,3).map(x=>x.a);
 }
 function renderQuestion(){
-  const it=G.queue[0]; G.current=it; G.answered=false; G.hinted=false;
+  const it=G.queue[0]; G.current=it; G.answered=false; G.hinted=false; G.last=Date.now();
   const t=topicById[it.t];
   $('#q-topic').textContent=`${t.id} ${t.title}`;
   $('#q-no').textContent=`남은 문제 ${G.left}`;
@@ -1585,7 +1705,7 @@ function renderQuestion(){
 }
 function useHint(){
   if(!G||G.answered||G.hinted||G.hints<=0) return;
-  G.hinted=true; G.hints--;
+  G.hinted=true; G.hints--; G.pen+=3;
   const a=G.current.a;
   if(SAVE.mode==='type'){ $('#hintline').textContent=`힌트 : ${a.replace(/\s/g,'').length}글자 · 첫 글자 “${a[0]}”`; }
   else {
@@ -1605,11 +1725,12 @@ function submit(value,btn){
   const it=G.current;
   if(SAVE.mode==='type' && !norm(value)){ $('#inp').focus(); return; }
   G.answered=true;
+  const now=Date.now(); SAVE.runMs += Math.min(now-G.last, 90000); G.last=now;   // 한 문제당 최대 90초까지만 반영
   const ok=isCorrect(value,it);
   G.queue.shift();
   let shielded=false;
   if(ok){
-    G.left--; G.streak++;
+    G.left--; G.streak++; G.score += 10 + (G.streak>=3 ? Math.min(G.streak-2,5)*2 : 0);
     anim($('#hero'),'atk'); setTimeout(()=>anim($('#monster'),'hit',400),180);
     fx(G.streak>=3?`CRITICAL! −1`:'−1','right','#E1462C'); sfx.ok();
   } else {
@@ -1620,7 +1741,7 @@ function submit(value,btn){
     anim($('#monster'),'atk'); setTimeout(()=>{ if(!shielded) anim($('#hero'),'hit',400); },180); sfx.bad();
     G.queue.splice(Math.min(2,G.queue.length),0,it); // 곧 다시 출제
   }
-  paintHud(); paintHp();
+  persist(); paintHud(); paintHp();
   const sEl=$('#sentence'); sEl.textContent=''; sEl.append(sentenceNodes(it,ok?'ok':'bad'));
   if(SAVE.mode==='type'){ $('#inp').disabled=true; $('#btn-check').disabled=true; }
   else document.querySelectorAll('.choice').forEach(c=>{ c.disabled=true; if(norm(c.dataset.v)===norm(it.a)) c.classList.add('ok'); else if(c===btn) c.classList.add('bad'); });
@@ -1642,8 +1763,12 @@ function finishStage(win){
   if(G.over) return; G.over=true;
   const s=G.stage; const stars = win ? (G.mistakes===0?3:(G.mistakes<=2?2:1)) : 0;
   const prevAll = STAGES.filter(x=>!x.boss).every(x=>(SAVE.stars[x.id]||0)>0);
+  let stageScore=0;
   if(win){
-    if(win && (SAVE.stars[s.id]||0)<stars) SAVE.stars[s.id]=stars; persist();
+    stageScore = Math.max(0,G.score-G.pen) + (stars===3?30:stars===2?15:0);
+    if((SAVE.stars[s.id]||0)<stars) SAVE.stars[s.id]=stars;
+    if(stageScore>(SAVE.best[s.id]||0)) SAVE.best[s.id]=stageScore;
+    persist();
     anim($('#monster'),'die',800); sfx.win();
   } else sfx.lose();
   const finish=()=>{
@@ -1651,7 +1776,7 @@ function finishStage(win){
     t.textContent = win ? (s.boss?'🎉 ALL CLEAR!':'STAGE CLEAR!') : '쓰러졌다… 💫';
     $('#r-eyebrow').textContent = `${s.icon} ${s.place}`;
     const st=$('#r-stars'); st.innerHTML = win ? starsHtml(stars) : '';
-    $('#r-msg').textContent = win ? s.clear + `  (실수 ${G.mistakes}번 · 남은 하트 ${G.hearts})` : `하트를 모두 잃었어요. 아래 오답을 확인하고 다시 도전해 봐요!`;
+    $('#r-msg').textContent = win ? s.clear + `  (실수 ${G.mistakes}번 · 이번 점수 ${stageScore})` : `하트를 모두 잃었어요. 아래 오답을 확인하고 다시 도전해 봐요!`;
     const w=$('#r-wrong'); w.textContent='';
     if(G.wrong.length){
       w.append(el('h3',null,`오답 노트 (${G.wrong.length})`));
@@ -1664,12 +1789,113 @@ function finishStage(win){
     if(win && nx && isUnlocked(idx+1)){ const b=el('button','btn signal', nx.boss?'최종 보스에게 도전 ▶':'다음 스테이지 ▶'); b.onclick=()=>enterStage(nx.id); ac.append(b); }
     const re=el('button','btn'+(win?' ghost':' signal'), win?'다시 도전(별 올리기)':'다시 도전'); re.onclick=()=>enterStage(s.id); ac.append(re);
     const mp=el('button','btn ghost','지도로'); mp.onclick=showMap; ac.append(mp);
-    $('#total-stars').textContent=`${totalStars()} / ${maxStars()}`;
+    $('#r-reg').textContent=''; if(win) buildReg();
     show('result');
   };
   if(win){ setTimeout(()=>{ const unlockedBoss = !prevAll && STAGES.filter(x=>!x.boss).every(x=>(SAVE.stars[x.id]||0)>0);
       if(unlockedBoss){ finish(); $('#r-msg').textContent += '  🔓 최종 보스 스테이지가 열렸어요!'; } else finish(); }, 750); }
   else setTimeout(finish, 300);
+}
+
+
+/* ===== 랭킹 (Firebase Realtime Database · 연결 실패 시 이 기기에만 저장) ===== */
+const FB_CONFIG = {
+  apiKey: "AIzaSyBRxKppdfAuUrA8kDE7aOcOBNIMDBIO2Ic",
+  authDomain: "logic-liar-game-db.firebaseapp.com",
+  databaseURL: "https://logic-liar-game-db-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "logic-liar-game-db",
+  storageBucket: "logic-liar-game-db.firebasestorage.app",
+  messagingSenderId: "387381721184",
+  appId: "1:387381721184:web:f8958e847f4c042ae92b05"
+};
+const RANK_PATH='blankquest_ranking', LOCAL_RANK='blankquest_rank_local';
+const CHAR_ORDER={owl:0,fox:1,turtle:2};
+let fbDb=null;
+function fbReady(){
+  try{ if(fbDb) return fbDb; if(typeof firebase==='undefined') return null;
+    if(!firebase.apps.length) firebase.initializeApp(FB_CONFIG); fbDb=firebase.database(); return fbDb; }catch(e){ return null; }
+}
+const withTimeout=(p,ms=7000)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+const rankCmp=(a,b)=> a.time-b.time || b.score-a.score || CHAR_ORDER[a.char]-CHAR_ORDER[b.char] || (a.ts||0)-(b.ts||0);
+function cleanEntry(e){
+  if(!e||typeof e.name!=='string'||!Number.isFinite(e.time)||!Number.isFinite(e.score)||!(e.char in CHAR_ORDER)) return null;
+  return {name:e.name.slice(0,12), time:e.time, score:e.score, char:e.char, ts:Number(e.ts)||0};
+}
+const localList=()=>{ try{ return (JSON.parse(localStorage.getItem(LOCAL_RANK)||'[]')).map(cleanEntry).filter(Boolean); }catch(e){ return []; } };
+async function rankSubmit(entry){
+  const db=fbReady();
+  if(db){
+    try{ await withTimeout(db.ref(RANK_PATH).push({...entry, ts:firebase.database.ServerValue.TIMESTAMP})); return 'net'; }
+    catch(e){ /* 규칙/네트워크 문제 → 로컬 저장으로 대체 */ }
+  }
+  try{ const l=localList(); l.push({...entry,ts:Date.now()}); localStorage.setItem(LOCAL_RANK, JSON.stringify(l)); }catch(e){}
+  return 'local';
+}
+async function rankFetch(){
+  const db=fbReady();
+  if(db){
+    try{ const snap=await withTimeout(db.ref(RANK_PATH).once('value')); const arr=[];
+      snap.forEach(c=>{ const v=cleanEntry(c.val()); if(v) arr.push(v); }); return {src:'net',list:arr}; }
+    catch(e){ /* 로컬로 대체 */ }
+  }
+  return {src:'local', list:localList()};
+}
+function sameEntry(a,b){ return b && a.name===b.name && a.time===b.time && a.score===b.score && a.char===b.char; }
+
+async function showRank(){
+  show('rank'); const body=$('#rank-body'); body.innerHTML='<p>불러오는 중…</p>'; $('#rank-src').textContent='';
+  const {src,list}=await rankFetch();
+  list.sort(rankCmp);
+  const badge=el('span','badge '+(src==='net'?'net':'loc'), src==='net'?'🌐 전체 랭킹':'💾 이 기기 랭킹 (서버에 연결되지 않았어요)');
+  const rs=$('#rank-src'); rs.textContent=''; rs.append(badge);
+  body.textContent='';
+  if(!list.length){ body.append(el('p',null,'아직 등록된 기록이 없어요. 첫 번째 주인공이 되어 보세요! 🥇')); return; }
+  const tb=el('table','rank'); const th=el('tr'); ['순위','이름','캐릭터','걸린 시간','점수'].forEach(h=>th.append(el('th',null,h)));
+  tb.append(th);
+  const medals=['🥇','🥈','🥉']; let mineShown=false;
+  list.slice(0,50).forEach((e,i)=>{
+    const c=CHARS.find(x=>x.id===e.char); const isMe=!mineShown && sameEntry(e,SAVE.me); if(isMe) mineShown=true;
+    const tr=el('tr', isMe?'me':'');
+    tr.append(el('td','no', medals[i]||String(i+1)), el('td',null,e.name), el('td',null,`${c.face} ${c.name}`), el('td','num',fmtTime(e.time)), el('td','num',`${e.score}점`));
+    tb.append(tr);
+  });
+  body.append(tb);
+  if(list.length>50) body.append(el('div','ranknote',`상위 50명만 표시 (전체 ${list.length}명)`));
+  const meIdx=list.findIndex(e=>sameEntry(e,SAVE.me));
+  if(meIdx>=0) body.prepend(el('p',null,`내 순위 : ${meIdx+1}위 / ${list.length}명`));
+}
+
+function buildReg(){
+  const box=$('#r-reg'); box.textContent='';
+  if(!(allCleared() && !SAVE.registered)) return;
+  const c=CHARS.find(x=>x.id===SAVE.char);
+  const d=el('div','regbox'); d.append(el('h3',null,'🏆 랭킹에 등록하기'));
+  d.append(el('div',null,'모든 스테이지를 클리어했어요! 이름(명칭)을 적고 기록을 남겨 보세요.'));
+  const st=el('div','regstats');
+  [`⏱ 걸린 시간 ${fmtTime(SAVE.runMs/1000)}`,`점수 ${totalScore()}점`,`${c.face} ${c.name}`].forEach(t=>st.append(el('span','pill',t)));
+  d.append(st);
+  const row=el('div','regrow'); const inp=el('input'); inp.type='text'; inp.maxLength=12; inp.placeholder='랭킹에 표시할 이름 (최대 12자)'; inp.setAttribute('aria-label','랭킹 등록 이름');
+  const btn=el('button','btn signal','랭킹 등록'); btn.type='button';
+  const msg=el('div','ranknote','');
+  const submit=async()=>{
+    const name=inp.value.trim().replace(/\s+/g,' ');
+    if(!name){ msg.textContent='이름을 입력해 주세요.'; inp.focus(); return; }
+    btn.disabled=true; msg.textContent='등록 중…';
+    const entry={name:name.slice(0,12), time:Math.max(1,Math.round(SAVE.runMs/1000)), score:totalScore(), char:SAVE.char};
+    const src=await rankSubmit(entry);
+    SAVE.registered=true; SAVE.me=entry; persist();
+    if(src==='local') toast('서버에 연결하지 못해 이 기기에만 저장했어요');
+    showRank();
+  };
+  btn.onclick=submit; inp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); submit(); } });
+  row.append(inp,btn); d.append(row,msg); box.append(d);
+  d.append(el('div','ranknote','순위 기준 : ① 걸린 시간 → ② 점수 → ③ 캐릭터(임베, 노드, 트리 순). 시간은 문제를 푸는 데 쓴 시간의 합(문제당 최대 90초)이에요.'));
+}
+function showRegScreen(){
+  $('#r-eyebrow').textContent='RANKING'; $('#r-title').className='big win'; $('#r-title').textContent='🏆 랭킹 등록';
+  $('#r-stars').textContent=''; $('#r-msg').textContent=''; $('#r-wrong').textContent='';
+  buildReg(); const ac=$('#r-actions'); ac.textContent=''; const mp=el('button','btn ghost','지도로'); mp.onclick=showMap; ac.append(mp);
+  show('result');
 }
 
 /* ===== 이벤트 ===== */
@@ -1679,8 +1905,9 @@ $('#btn-pick').onclick=()=>{ if(!pickTmp) return; SAVE.char=pickTmp; persist(); 
 $('#btn-pick-cancel').onclick=showMap;
 $('#btn-change').onclick=()=>showChars(true);
 document.querySelectorAll('#seg-mode button').forEach(b=>b.onclick=()=>{ SAVE.mode=b.dataset.v; persist(); showMap(); });
+$('#btn-rank').onclick=showRank; $('#btn-rank-back').onclick=showMap; $('#btn-rank-refresh').onclick=showRank; $('#btn-go-reg').onclick=showRegScreen;
 $('#btn-openall').onclick=()=>{ SAVE.openAll=!SAVE.openAll; persist(); showMap(); };
-$('#btn-reset').onclick=()=>{ if(confirm('별과 진행 상황을 모두 지울까요?')){ SAVE.stars={}; SAVE.openAll=false; persist(); showMap(); } };
+$('#btn-reset').onclick=()=>{ if(confirm('별·점수·시간 기록을 모두 지우고 처음부터 다시 시작할까요?')){ SAVE.stars={}; SAVE.best={}; SAVE.runMs=0; SAVE.registered=false; SAVE.me=null; SAVE.openAll=false; persist(); showMap(); } };
 $('#btn-check').onclick=()=>submit($('#inp').value);
 $('#btn-hint').onclick=useHint; $('#btn-hint2').onclick=useHint; $('#btn-next').onclick=next;
 $('#inp').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); G&&G.answered? next() : submit(e.target.value); } });
