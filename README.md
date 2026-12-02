@@ -10,7 +10,12 @@ title: 2026 신성여고 정보과학·인공지능 수업
 
 - [1단원 자료](https://canva.link/ohxx81dg1sthqt5)
     - <a href="https://padong.github.io/2026_shinseong_AI_Class/logic-liar-game.html" download>논리 라이어 게임</a>
+    - <a href="https://padong.github.io/2026_shinseong_AI_Class/unit1-ai-understanding-lesson.pdf" download>1단원 수업 PDF</a>
+    - [1단원 수업 PDF 바로 보기](https://padong.github.io/2026_shinseong_AI_Class/unit1-ai-understanding-lesson.pdf)
+    - <a href="https://padong.github.io/2026_shinseong_AI_Class/unit1-2-1-search-worksheet.hwp" download>1-2-1 학습지 (HWP)</a>
 - [2단원 자료](https://canva.link/8gc9jfaehcqbhad)
+    - <a href="https://padong.github.io/2026_shinseong_AI_Class/unit2-ai-and-learning-lesson.pdf" download>2단원 수업 PDF</a>
+    - [2단원 수업 PDF 바로 보기](https://padong.github.io/2026_shinseong_AI_Class/unit2-ai-and-learning-lesson.pdf)
     - [Into the World of Computer Science](https://luminousky.com/Visual-Assets-for-CS-Teacher/#ai)
 - 수행평가 계획
     - <a href="https://padong.github.io/2026_shinseong_AI_Class/ai-basics-assessment-plan.pdf" download>평가 계획·기준 PDF</a>
