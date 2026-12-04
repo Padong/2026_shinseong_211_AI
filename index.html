@@ -186,6 +186,12 @@
     }
     .btn:hover { transform: translateY(-1px); }
 
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .btn-primary {
       background: var(--ink);
       color: #fff;
@@ -434,8 +440,13 @@
 
       <div class="card">
         <div class="tag">P₃ · 기말고사 대비</div>
-        <h3>기말대비 학습지 다운&amp;빈칸 채우기 게임</h3>
-        <a class="btn btn-signal btn-sm" href="https://padong.github.io/2026_shinseong_AI_Class/ai-basics-worksheet.hwp" download>은찬T 학습지 ↓</a>
+        <h3>기말대비 학습지 다운</h3>
+        <div class="btn-row"><a class="btn btn-signal btn-sm" href="https://padong.github.io/2026_shinseong_AI_Class/ai-basics-worksheet.hwp" download>은찬T 학습지 ↓</a> <a class="btn btn-signal btn-sm" href="https://padong.github.io/2026_shinseong_AI_Class/ai-basics-answer-table.pdf" download>학습지 정답표 ↓</a></div>
+      </div>
+
+      <div class="card">
+        <div class="tag">P₄ · 기말고사 대비</div>
+        <h3>빈칸 채우기 게임</h3>
         <a class="btn btn-primary btn-sm" href="https://padong.github.io/2026_shinseong_AI_Class/exam-blank-game.html" target="_blank" rel="noopener">빈칸 채우기 게임 (웹앱) ↗</a>
       </div>
     </div>

@@ -102,12 +102,25 @@ def build_material_cards(materials_md: str, tag_prefix: str = "", tag_text: str 
             if not title or nested_ul is None:
                 continue
 
+        def sub_button(sub_a):
+            return action_button(
+                sub_a.get("href", "#"),
+                htmllib.escape(sub_a.get_text(strip=True)),
+                sub_a.has_attr("download"),
+                primary=False,
+            )
+
         if nested_ul:
-            for sub_a in nested_ul.find_all("a"):
-                sub_title = htmllib.escape(sub_a.get_text(strip=True))
-                sub_href = sub_a.get("href", "#")
-                sub_dl = sub_a.has_attr("download")
-                buttons.append(action_button(sub_href, sub_title, sub_dl, primary=False))
+            for sub_li in nested_ul.find_all("li", recursive=False):
+                inner_ul = sub_li.find("ul")
+                if inner_ul is not None:
+                    # 링크 없는 하위 항목 + 그 아래 목록 = 버튼을 한 줄(btn-row)로 묶기
+                    row = [sub_button(a) for a in inner_ul.find_all("a")]
+                    if row:
+                        buttons.append('<div class="btn-row">' + " ".join(row) + "</div>")
+                else:
+                    for sub_a in sub_li.find_all("a"):
+                        buttons.append(sub_button(sub_a))
 
         title = htmllib.escape(title)
         buttons_html = "\n        ".join(buttons)

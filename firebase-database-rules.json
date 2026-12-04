@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "groups": {
+      ".read": true,
+      ".write": true
+    },
+    "blankquest_ranking": {
+      ".read": true,
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['name','time','score','char','ts'])",
+        "name":  { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12" },
+        "time":  { ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 100000" },
+        "score": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+        "char":  { ".validate": "newData.val() == 'owl' || newData.val() == 'fox' || newData.val() == 'turtle'" },
+        "ts":    { ".validate": "newData.val() == now" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

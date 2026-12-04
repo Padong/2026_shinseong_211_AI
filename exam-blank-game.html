@@ -1462,7 +1462,7 @@ const el = (tag, cls, text) => { const e=document.createElement(tag); if(cls) e.
 
 /* ===== 저장 ===== */
 const KEY='blankquest_v1';
-const DEFAULT={char:null,mode:'type',seen:false,stars:{},sound:false,openAll:false,runMs:0,best:{},registered:false,me:null};
+const DEFAULT={char:null,mode:'type',seen:false,stars:{},sound:false,openAll:false,runMs:0,best:{},registered:false,me:null,pending:false};
 let SAVE = (()=>{ try{ return Object.assign({},DEFAULT,JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ return Object.assign({},DEFAULT); } })();
 const persist = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(SAVE)); }catch(e){} };
 
@@ -1810,10 +1810,19 @@ const FB_CONFIG = {
 };
 const RANK_PATH='blankquest_ranking', LOCAL_RANK='blankquest_rank_local';
 const CHAR_ORDER={owl:0,fox:1,turtle:2};
-let fbDb=null;
+let fbDb=null, rankErr='';
+function explainErr(e){
+  const raw=String((e&&(e.code||e.message))||e||'');
+  if(/PERMISSION_DENIED/i.test(raw)) return '데이터베이스 규칙이 읽기/쓰기를 막고 있어요. (Firebase 규칙이 만료됐거나 게시되지 않았을 수 있어요)';
+  if(/timeout/i.test(raw)) return '서버가 7초 안에 응답하지 않았어요. (인터넷 연결 또는 데이터베이스 주소·지역을 확인해야 해요)';
+  if(/sdk/i.test(raw)) return 'Firebase 스크립트를 불러오지 못했어요. (학교 네트워크가 gstatic.com을 막았을 수 있어요)';
+  return '알 수 없는 오류: '+raw.slice(0,120);
+}
 function fbReady(){
-  try{ if(fbDb) return fbDb; if(typeof firebase==='undefined') return null;
-    if(!firebase.apps.length) firebase.initializeApp(FB_CONFIG); fbDb=firebase.database(); return fbDb; }catch(e){ return null; }
+  try{ if(fbDb) return fbDb;
+    if(typeof firebase==='undefined'){ rankErr=explainErr('sdk'); return null; }
+    if(!firebase.apps.length) firebase.initializeApp(FB_CONFIG); fbDb=firebase.database(); return fbDb; }
+  catch(e){ rankErr=explainErr(e); return null; }
 }
 const withTimeout=(p,ms=7000)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
 const rankCmp=(a,b)=> a.time-b.time || b.score-a.score || CHAR_ORDER[a.char]-CHAR_ORDER[b.char] || (a.ts||0)-(b.ts||0);
@@ -1825,8 +1834,8 @@ const localList=()=>{ try{ return (JSON.parse(localStorage.getItem(LOCAL_RANK)||
 async function rankSubmit(entry){
   const db=fbReady();
   if(db){
-    try{ await withTimeout(db.ref(RANK_PATH).push({...entry, ts:firebase.database.ServerValue.TIMESTAMP})); return 'net'; }
-    catch(e){ /* 규칙/네트워크 문제 → 로컬 저장으로 대체 */ }
+    try{ await withTimeout(db.ref(RANK_PATH).push({...entry, ts:firebase.database.ServerValue.TIMESTAMP})); rankErr=''; return 'net'; }
+    catch(e){ rankErr=explainErr(e); console.warn('[랭킹 등록 실패]',e); }
   }
   try{ const l=localList(); l.push({...entry,ts:Date.now()}); localStorage.setItem(LOCAL_RANK, JSON.stringify(l)); }catch(e){}
   return 'local';
@@ -1835,8 +1844,8 @@ async function rankFetch(){
   const db=fbReady();
   if(db){
     try{ const snap=await withTimeout(db.ref(RANK_PATH).once('value')); const arr=[];
-      snap.forEach(c=>{ const v=cleanEntry(c.val()); if(v) arr.push(v); }); return {src:'net',list:arr}; }
-    catch(e){ /* 로컬로 대체 */ }
+      snap.forEach(c=>{ const v=cleanEntry(c.val()); if(v) arr.push(v); }); rankErr=''; return {src:'net',list:arr}; }
+    catch(e){ rankErr=explainErr(e); console.warn('[랭킹 불러오기 실패]',e); }
   }
   return {src:'local', list:localList()};
 }
@@ -1848,6 +1857,21 @@ async function showRank(){
   list.sort(rankCmp);
   const badge=el('span','badge '+(src==='net'?'net':'loc'), src==='net'?'🌐 전체 랭킹':'💾 이 기기 랭킹 (서버에 연결되지 않았어요)');
   const rs=$('#rank-src'); rs.textContent=''; rs.append(badge);
+  if(src!=='net'){
+    rs.append(el('div','ranknote','원인: '+(rankErr||'알 수 없음')));
+    const rb=el('div','regrow');
+    const retry=el('button','btn','🔄 서버에 다시 연결'); retry.type='button'; retry.onclick=()=>{ fbDb=null; showRank(); }; rb.append(retry);
+    if(SAVE.pending && SAVE.me){
+      const up=el('button','btn signal','⬆ 내 기록 서버에 올리기'); up.type='button';
+      up.onclick=async()=>{ up.disabled=true; const r=await rankSubmit(SAVE.me); if(r==='net'){ SAVE.pending=false; persist(); toast('서버에 올렸어요!'); showRank(); } else { up.disabled=false; toast('아직 연결되지 않았어요'); showRank(); } };
+      rb.append(up);
+    }
+    rs.append(rb);
+  } else if(SAVE.pending && SAVE.me){
+    const up=el('button','btn signal','⬆ 내 기록 서버에 올리기'); up.type='button';
+    up.onclick=async()=>{ up.disabled=true; const r=await rankSubmit(SAVE.me); if(r==='net'){ SAVE.pending=false; persist(); toast('서버에 올렸어요!'); } showRank(); };
+    rs.append(el('div','regrow'));  rs.lastChild.append(up);
+  }
   body.textContent='';
   if(!list.length){ body.append(el('p',null,'아직 등록된 기록이 없어요. 첫 번째 주인공이 되어 보세요! 🥇')); return; }
   const tb=el('table','rank'); const th=el('tr'); ['순위','이름','캐릭터','걸린 시간','점수'].forEach(h=>th.append(el('th',null,h)));
@@ -1883,8 +1907,8 @@ function buildReg(){
     btn.disabled=true; msg.textContent='등록 중…';
     const entry={name:name.slice(0,12), time:Math.max(1,Math.round(SAVE.runMs/1000)), score:totalScore(), char:SAVE.char};
     const src=await rankSubmit(entry);
-    SAVE.registered=true; SAVE.me=entry; persist();
-    if(src==='local') toast('서버에 연결하지 못해 이 기기에만 저장했어요');
+    SAVE.registered=true; SAVE.me=entry; SAVE.pending=(src==='local'); persist();
+    if(src==='local') toast('서버에 연결하지 못해 이 기기에만 저장했어요 · 원인은 랭킹 화면에서 확인하세요');
     showRank();
   };
   btn.onclick=submit; inp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); submit(); } });

@@ -176,6 +176,12 @@
     }
     .btn:hover { transform: translateY(-1px); }
 
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .btn-primary {
       background: var(--ink);
       color: #fff;
